@@ -23,7 +23,7 @@
 - **วัตถุประสงค์:**
   - ให้ลูกค้าสามารถสมัครสมาชิก ดูแพ็กเกจและโปรโมชั่น ซื้อบริการ ชำระเงิน จองเวลาเข้าใช้บริการ ตรวจสอบสิทธิ์ และติดตามประวัติการใช้บริการผ่านเว็บไซต์ได้
   - พนักงานสามารถจัดการสมาชิก การจอง และการเช็กอิน ผู้ฝึกสอนสามารถจัดการตารางการฝึกและข้อมูลการฝึกของลูกค้า และผู้ดูแลระบบสามารถจัดการข้อมูลทั้งหมดของระบบ รวมถึงตรวจสอบรายงานและสถิติการใช้บริการ
-  - พัฒนาด้วย **ASP.NET Core 10 MVC**, **Entity Framework Core**, **PostgreSQL (NeonDB)** และ Deploy บน **Render (Docker)** พร้อมระบบควบคุมสิทธิ์ตามบทบาท (Role-Based Access Control)
+  - พัฒนาด้วย **ASP.NET Core 10 MVC**, **Entity Framework Core** และเชื่อมต่อฐานข้อมูล **MySQL (`CSI402DB`)** บน Localhost พร้อมระบบควบคุมสิทธิ์ตามบทบาท (Role-Based Access Control)
 
 ### 2. บทบาทผู้ใช้และสิทธิ์การใช้งาน (Actor ของระบบ)
 1. **Customer / Member (ลูกค้า / สมาชิก):** สมัครสมาชิก, ซื้อแพ็กเกจ, ใช้โปรโมชั่น, ชำระเงิน, จองเวลาเข้าใช้บริการ (Private Pod) และจอง Trainer, ตรวจสอบโควตาคงเหลือ, วันหมดอายุ และประวัติการใช้บริการ/การฝึก/การชำระเงิน
@@ -143,7 +143,7 @@ flowchart LR
 
 ## ส่วนที่ 4: Data Dictionary (พจนานุกรมข้อมูล)
 
-ระบบ PrivateGym ใช้ฐานข้อมูลเชิงสัมพันธ์ **PostgreSQL (NeonDB)** ประกอบด้วยตารางหลัก **10 ตาราง** ดังนี้:
+ระบบ PrivateGym ใช้ฐานข้อมูลเชิงสัมพันธ์ **MySQL (`CSI402DB`)** ประกอบด้วยตารางหลัก **10 ตาราง** ดังนี้:
 
 ### 1. ตาราง `Roles` (บทบาทและสิทธิ์การใช้งาน)
 | ชื่อ Field | ชนิดข้อมูล | Null | Key | คำอธิบาย |
@@ -159,7 +159,7 @@ flowchart LR
 | `BranchName` | VARCHAR(100) | NOT NULL | - | ชื่อสาขา (เช่น สาขาทองหล่อ, สาขาอารีย์, สาขาสุขุมวิท 39) |
 | `Location` | VARCHAR(255) | NOT NULL | - | ที่ตั้งสาขา |
 | `Phone` | VARCHAR(20) | NULL | - | เบอร์โทรศัพท์สาขา |
-| `CreatedAt` | TIMESTAMP | NULL | - | วันเวลาที่สร้างข้อมูล |
+| `CreatedAt` | DATETIME | NULL | - | วันเวลาที่สร้างข้อมูล |
 
 ### 3. ตาราง `Users` (ผู้ใช้งานระบบ)
 | ชื่อ Field | ชนิดข้อมูล | Null | Key | คำอธิบาย |
@@ -172,7 +172,7 @@ flowchart LR
 | `RoleId` | INT | NOT NULL | FK | อ้างอิง `Roles.RoleId` |
 | `HomeBranchId` | INT | NULL | FK | อ้างอิง `Branches.BranchId` (สาขาหลัก) |
 | `Status` | VARCHAR(20) | NULL | - | สถานะบัญชี (`Active`, `Inactive`, `Suspended`) |
-| `CreatedAt` | TIMESTAMP | NULL | - | วันเวลาที่สมัคร |
+| `CreatedAt` | DATETIME | NULL | - | วันเวลาที่สมัคร |
 
 ### 4. ตาราง `Packages` (แพ็กเกจสมาชิก)
 | ชื่อ Field | ชนิดข้อมูล | Null | Key | คำอธิบาย |
@@ -229,7 +229,7 @@ flowchart LR
 | `StartTime` | TIME | NOT NULL | - | เวลาเริ่มต้นรอบ |
 | `EndTime` | TIME | NOT NULL | - | เวลาสิ้นสุดรอบ |
 | `Status` | VARCHAR(20) | NULL | - | สถานะ (`Confirmed`, `Cancelled`, `Completed`) |
-| `CreatedAt` | TIMESTAMP | NULL | - | วันเวลาที่ทำรายการ |
+| `CreatedAt` | DATETIME | NULL | - | วันเวลาที่ทำรายการ |
 
 ### 9. ตาราง `Payments` (การชำระเงิน)
 | ชื่อ Field | ชนิดข้อมูล | Null | Key | คำอธิบาย |
@@ -239,7 +239,7 @@ flowchart LR
 | `PackageId` | INT | NOT NULL | FK | อ้างอิง `Packages.PackageId` |
 | `Amount` | DECIMAL(10,2) | NOT NULL | - | ยอดเงินที่ชำระ |
 | `PaymentMethod` | VARCHAR(30) | NOT NULL | - | ช่องทาง (`CreditCard`, `PromptPay`, `BankTransfer`) |
-| `PaymentDate` | TIMESTAMP | NULL | - | วันเวลาที่ชำระ |
+| `PaymentDate` | DATETIME | NULL | - | วันเวลาที่ชำระ |
 | `Status` | VARCHAR(20) | NULL | - | สถานะ (`Pending`, `Success`, `Failed`) |
 | `SlipReference` | VARCHAR(100) | NULL | - | เลขอ้างอิงสลิป/ใบเสร็จ |
 
@@ -249,8 +249,8 @@ flowchart LR
 | `CheckInId` | INT | NOT NULL | PK | รหัสการเช็คอิน |
 | `UserId` | INT | NOT NULL | FK | อ้างอิง `Users.UserId` |
 | `BookingId` | INT | NULL | FK | อ้างอิง `Bookings.BookingId` |
-| `CheckInTime` | TIMESTAMP | NULL | - | เวลาเช็คอิน |
-| `CheckOutTime` | TIMESTAMP | NULL | - | เวลาเช็คเอาท์ |
+| `CheckInTime` | DATETIME | NULL | - | เวลาเช็คอิน |
+| `CheckOutTime` | DATETIME | NULL | - | เวลาเช็คเอาท์ |
 | `AccessMethod` | VARCHAR(30) | NULL | - | วิธีเข้าใช้งาน (`QR_Code`, `Turnstile_Card`, `Manual`) |
 
 ---
