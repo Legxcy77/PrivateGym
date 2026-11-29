@@ -314,12 +314,29 @@ public IActionResult Index(LoginViewModel data)
 4. บันทึก `UserId`, `RoleId`, `RoleName`, `UserEmail` ลง Session
 5. Redirect ไปหน้า Portal ตาม `RoleName`
 
-#### 1.5 ตารางฐานข้อมูลที่เกี่ยวข้อง
-- `Users`: ตรวจสอบ Email, Phone, PasswordHash, Status
-- `Roles`: ระบุ `RoleName` เพื่อกำหนดสิทธิ์เข้าหน้าหลังล็อกอิน
-- `MemberSubscriptions`: ดึงแพ็กเกจปัจจุบันของสมาชิก
+#### 1.5 ตัวอย่างโค้ด View (`Views/Login/Index.cshtml`)
+```html
+<form asp-controller="Login" asp-action="Index" method="post">
+    <div class="mb-3">
+        <label class="form-label">อีเมล หรือ เบอร์โทรศัพท์</label>
+        <input asp-for="Email" class="form-control" placeholder="example@privategym.club" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">รหัสผ่าน</label>
+        <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" required />
+    </div>
+    <button type="submit" class="btn btn-danger w-100">เข้าสู่ระบบ</button>
+</form>
+```
 
-#### 1.6 Output ของระบบในส่วน Login
+#### 1.6 การเชื่อมต่อฐานข้อมูล
+| Table | Column ที่ใช้ |
+| :--- | :--- |
+| `Users` | `Email`, `Phone`, `PasswordHash`, `Status`, `RoleId`, `HomeBranchId` |
+| `Roles` | `RoleId`, `RoleName` |
+| `MemberSubscriptions` | `UserId`, `PackageId`, `Status` |
+
+#### 1.7 หน้า OUTPUT
 *(วางรูปแคปหน้าจอ `/Login` ที่นี่)*
 
 ---
@@ -350,10 +367,30 @@ public class RegisterViewModel
 5. เปิดสัญญาแพ็กเกจใน `MemberSubscriptions` และบันทึกการชำระเงินใน `Payments`
 6. Redirect ไปหน้า `/Login`
 
-#### 2.4 ตารางฐานข้อมูลที่เกี่ยวข้อง
-- `Users`, `Roles`, `Branches`, `Packages`, `MemberSubscriptions`, `Payments`
+#### 2.4 ตัวอย่างโค้ด View (`Views/Register/Index.cshtml`)
+```html
+<form asp-controller="Register" asp-action="Register" method="post">
+    <input asp-for="FullName" class="form-control" placeholder="ชื่อ-นามสกุล" required />
+    <input asp-for="Email" type="email" class="form-control" placeholder="อีเมล" required />
+    <input asp-for="Phone" class="form-control" placeholder="เบอร์โทรศัพท์ 10 หลัก" required />
+    <input asp-for="Password" type="password" class="form-control" placeholder="รหัสผ่าน" required />
+    <select asp-for="HomeBranch" class="form-select"></select>
+    <select asp-for="MembershipPackage" class="form-select"></select>
+    <button type="submit" class="btn btn-danger w-100">สมัครสมาชิก</button>
+</form>
+```
 
-#### 2.5 Output ของระบบในส่วน Register
+#### 2.5 การเชื่อมต่อฐานข้อมูล
+| Table | Column ที่ใช้ |
+| :--- | :--- |
+| `Users` | `FullName`, `Email`, `Phone`, `PasswordHash`, `RoleId`, `HomeBranchId` |
+| `Roles` | `RoleId`, `RoleName` |
+| `Branches` | `BranchId`, `BranchName` |
+| `Packages` | `PackageId`, `PackageName`, `Price`, `DurationDays`, `PodQuota`, `PtQuota` |
+| `MemberSubscriptions` | `UserId`, `PackageId`, `StartDate`, `EndDate`, `RemainingPods`, `RemainingPT` |
+| `Payments` | `UserId`, `PackageId`, `Amount`, `PaymentMethod`, `Status` |
+
+#### 2.6 หน้า OUTPUT
 *(วางรูปแคปหน้าจอ `/Register` ที่นี่)*
 
 ---
