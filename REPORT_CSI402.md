@@ -472,14 +472,18 @@ public class RegisterViewModel
 
 ---
 
-## ส่วนที่ 6: รายละเอียดโค้ดทุก Controller และ Action ทั้งหมดในระบบ
+---
+
+## ส่วนที่ 6: รายละเอียด ViewModel, Controller และ View ทุกหน้าจอในระบบ
 
 
 ### Public Website (`HomeController`)
 
-#### 1. Action: `Index()`
-- **View ที่ใช้:** `Views/Home/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 1.2 Controller Action (`HomeController.Index`)
 ```csharp
 public IActionResult Index()
     {
@@ -507,11 +511,55 @@ public IActionResult Index()
         return View(pods);
     }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Index` ที่นี่)*
 
-#### 2. Action: `Packages()`
-- **View ที่ใช้:** `Views/Home/Packages.cshtml`
-- **Controller Action:**
+#### 1.3 ตัวอย่างโค้ด View (`Views/Home/Index.cshtml`)
+```html
+@{
+    ViewData["Title"] = "หน้าแรก - Luxury Athletic & Private Pods";
+    Layout = "_Nav_HomeLayout";
+    var homeBranches = ViewBag.Branches as List<PrivateGym.Models.Branch> ?? new List<PrivateGym.Models.Branch>();
+    var firstBranch = homeBranches.FirstOrDefault();
+    string branchNamesSummary = homeBranches.Any()
+        ? string.Join(" \u2022 ", homeBranches.Select(b => b.BranchName.Replace("สาขา", "")))
+        : "สุขุมวิท 39 \u2022 ทองหล่อ \u2022 อารีย์";
+}
+
+<!-- =========================================================
+     1. HERO SECTION
+     ========================================================= -->
+<section class="pg-hero">
+    <!-- 
+        =========================================================================
+        จุดใส่รูปภาพ Hero Background
+        =========================================================================
+    -->
+    <div class="pg-hero-bg" style="background-image: url('/images/hero-bg.jpg');"></div>
+    <div class="pg-hero-overlay"></div>
+
+    <div class="pg-container">
+        <div class="pg-hero-content">
+            <div class="pg-tag-red">FIRST PRIVATE ATHLETIC CLUB IN THAILAND</div>
+            <h1 class="pg-hero-title">TRAIN BETTER.<br>LIVE BETTER.</h1>
+            <p class="pg-hero-desc">
+                สัมผัสประสบการณ์ฝึกซ้อมระดับส่วนตัวไร้ผู้คนรบกวน ควบคุมสภาพแวดล้อมได้เอง 100% สมาธิเต็มเปี่ยม 
+                ด้วยระบบความปลอดภัยและสิ่งอำนวยความสะดวกมาตรฐานสากล
+            </p>
+
+            <div class="pg-hero-bullets">
+                <div class="pg-hero-bullet-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    <span>100% Private Pod Suites</span>
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Index` ที่นี่)*
+
+
+### 2. หน้า `Packages`
+#### 2.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Package>`
+
+#### 2.2 Controller Action (`HomeController.Packages`)
 ```csharp
 public IActionResult Packages()
     {
@@ -539,11 +587,55 @@ public IActionResult Packages()
             .Include(t => t.User)
                 .ThenInclude(u => u.HomeBranch)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Packages` ที่นี่)*
 
-#### 3. Action: `Facilities()`
-- **View ที่ใช้:** `Views/Home/Facilities.cshtml`
-- **Controller Action:**
+#### 2.3 ตัวอย่างโค้ด View (`Views/Home/Packages.cshtml`)
+```html
+@model List<PrivateGym.Models.Package>
+
+@{
+    ViewData["Title"] = "แพ็กเกจสมาชิกและอัตราค่าบริการ";
+    Layout = "_Nav_HomeLayout";
+    var packages = Model ?? new List<PrivateGym.Models.Package>();
+}
+
+<style>
+    .dp-wrap {
+        padding-top: 120px;
+        padding-bottom: 96px;
+    }
+
+    .dp-hero-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 48px;
+    }
+
+    .dp-h1 {
+        font-size: 42px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.12;
+        letter-spacing: -0.8px;
+        margin: 10px 0 14px 0;
+    }
+
+    .dp-lead {
+        font-size: 14.5px;
+        color: #a1a1aa;
+```
+
+#### 2.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Packages` ที่นี่)*
+
+
+### 3. หน้า `Facilities`
+#### 3.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Pod>`
+
+#### 3.2 Controller Action (`HomeController.Facilities`)
 ```csharp
 public IActionResult Facilities()
     {
@@ -571,11 +663,55 @@ public IActionResult Facilities()
 
     // 4. หน้าสาขาและติดต่อสอบถาม (Contact & Location)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Facilities` ที่นี่)*
 
-#### 4. Action: `Trainers()`
-- **View ที่ใช้:** `Views/Home/Trainers.cshtml`
-- **Controller Action:**
+#### 3.3 ตัวอย่างโค้ด View (`Views/Home/Facilities.cshtml`)
+```html
+@model List<PrivateGym.Models.Pod>
+
+@{
+    ViewData["Title"] = "สิ่งอำนวยความสะดวกและเทคโนโลยีห้องฝึก";
+    Layout = "_Nav_HomeLayout";
+    var pods = Model ?? new List<PrivateGym.Models.Pod>();
+}
+
+<style>
+    .df-wrap {
+        padding-top: 120px;
+        padding-bottom: 96px;
+    }
+
+    .df-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 56px;
+    }
+
+    .df-h1 {
+        font-size: 42px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.12;
+        margin: 10px 0 14px 0;
+    }
+
+    .df-section-gap {
+        margin-top: 76px;
+        padding-top: 56px;
+        border-top: 1px solid #1b1b22;
+```
+
+#### 3.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Facilities` ที่นี่)*
+
+
+### 4. หน้า `Trainers`
+#### 4.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Trainer>`
+
+#### 4.2 Controller Action (`HomeController.Trainers`)
 ```csharp
 public IActionResult Trainers()
     {
@@ -603,11 +739,55 @@ public IActionResult Trainers()
         TempData["TrialSuccess"] = $"รับคำขอจองรอบทดลองฝึกของคุณ {fullName} ({branch}) เรียบร้อยแล้ว! ทีมงานจะติดต่อกลับทางเบอร์ {phone} เพื่อยืนยันเวลาครับ";
         if (returnAction == "Contact")
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Trainers` ที่นี่)*
 
-#### 5. Action: `Contact()`
-- **View ที่ใช้:** `Views/Home/Contact.cshtml`
-- **Controller Action:**
+#### 4.3 ตัวอย่างโค้ด View (`Views/Home/Trainers.cshtml`)
+```html
+@model List<PrivateGym.Models.Trainer>
+
+@{
+    ViewData["Title"] = "ทีมโค้ชและผู้เชี่ยวชาญการฝึกสอน";
+    Layout = "_Nav_HomeLayout";
+    var trainers = Model ?? new List<PrivateGym.Models.Trainer>();
+}
+
+<style>
+    .dt-wrap {
+        padding-top: 120px;
+        padding-bottom: 96px;
+    }
+
+    .dt-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 36px;
+    }
+
+    .dt-h1 {
+        font-size: 42px;
+        font-weight: 900;
+        color: #ffffff;
+        line-height: 1.12;
+        margin: 10px 0 14px 0;
+    }
+
+    .dt-section-gap {
+        margin-top: 76px;
+        padding-top: 56px;
+        border-top: 1px solid #1b1b22;
+```
+
+#### 4.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Trainers` ที่นี่)*
+
+
+### 5. หน้า `Contact`
+#### 5.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Branch>`
+
+#### 5.2 Controller Action (`HomeController.Contact`)
 ```csharp
 public IActionResult Contact()
     {
@@ -633,11 +813,52 @@ public IActionResult Contact()
     }
 }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Contact` ที่นี่)*
 
-#### 6. Action: `BookTrial(string fullName, string phone, string email, string branch, string? returnAction = "Index")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 5.3 ตัวอย่างโค้ด View (`Views/Home/Contact.cshtml`)
+```html
+@model List<PrivateGym.Models.Branch>
+
+@{
+    ViewData["Title"] = "ติดต่อเราและนัดหมายเข้าชมสถานที่";
+    Layout = "_Nav_HomeLayout";
+    var branches = Model ?? new List<PrivateGym.Models.Branch>();
+    var firstBranch = branches.FirstOrDefault();
+}
+
+<style>
+    .dc-wrap {
+        padding-top: 120px;
+        padding-bottom: 96px;
+    }
+
+    .dc-h1 {
+        font-size: 40px;
+        font-weight: 900;
+        color: #ffffff;
+        margin: 0 0 10px 0;
+    }
+
+    .dc-main-grid {
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 28px;
+        margin-top: 40px;
+        margin-bottom: 76px;
+        align-items: start;
+    }
+
+    .dc-card {
+        background: #121216;
+        border: 1px solid #24242c;
+        border-radius: 18px;
+```
+
+#### 5.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Contact` ที่นี่)*
+
+
+### 6. หน้า `BookTrial`
+#### 6.1 Controller Action (`HomeController.BookTrial(string fullName, string phone, string email, string branch, string? returnAction = "Index")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult BookTrial(string fullName, string phone, string email, string branch, string? returnAction = "Index")
@@ -656,11 +877,13 @@ public IActionResult Contact()
     }
 }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/BookTrial` ที่นี่)*
 
-#### 7. Action: `Privacy()`
-- **View ที่ใช้:** `Views/Home/Privacy.cshtml`
-- **Controller Action:**
+
+### 7. หน้า `Privacy`
+#### 7.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 7.2 Controller Action (`HomeController.Privacy`)
 ```csharp
 public IActionResult Privacy()
     {
@@ -668,14 +891,29 @@ public IActionResult Privacy()
     }
 }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Home/Privacy` ที่นี่)*
+
+#### 7.3 ตัวอย่างโค้ด View (`Views/Home/Privacy.cshtml`)
+```html
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+<h1>@ViewData["Title"]</h1>
+
+<p>Use this page to detail your site's privacy policy.</p>
+```
+
+#### 7.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Home/Privacy` ที่นี่)*
+
 
 
 ### Customer Portal (`CustomerController`)
 
-#### 1. Action: `Index(string? email, string? fullName, string? membershipPackage, string? homeBranch)`
-- **View ที่ใช้:** `Views/Customer/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.ViewModels.CustomerDashboardViewModel`
+
+#### 1.2 Controller Action (`CustomerController.Index`)
 ```csharp
 public IActionResult Index(string? email, string? fullName, string? membershipPackage, string? homeBranch)
     {
@@ -703,11 +941,55 @@ public IActionResult Index(string? email, string? fullName, string? membershipPa
 
         // 2. ดึงสิทธิ์แพ็กเกจปัจจุบันที่กำลังใช้งานอยู่ (StartDate <= วันนี้)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/Index` ที่นี่)*
 
-#### 2. Action: `EditProfile(string? email, int? id)`
-- **View ที่ใช้:** `Views/Customer/EditProfile.cshtml`
-- **Controller Action:**
+#### 1.3 ตัวอย่างโค้ด View (`Views/Customer/Index.cshtml`)
+```html
+@model PrivateGym.ViewModels.CustomerDashboardViewModel
+
+@{
+    ViewData["Title"] = "หน้าแรกสมาชิก";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    string expThai = (Model?.ExperienceLevel ?? "Intermediate") switch
+    {
+        "Beginner" => "ผู้เริ่มต้น (Beginner)",
+        "Advanced" => "ขั้นสูง / นักกีฬา (Advanced)",
+        _ => "ปานกลาง (Intermediate)"
+    };
+
+    string bodySpecText = (Model?.Height != null || Model?.Weight != null)
+        ? $"{(Model.Height.HasValue ? $"{Model.Height:0.#} ซม." : "-")} / {(Model.Weight.HasValue ? $"{Model.Weight:0.#} กก." : "-")}"
+        : "ยังไม่ระบุสัดส่วน";
+
+    string goalText = !string.IsNullOrWhiteSpace(Model?.FitnessGoal)
+        ? Model.FitnessGoal
+        : "เพิ่มมวลกล้ามเนื้อและพัฒนาความแข็งแรง";
+
+    var nextBk = Model?.NextBooking;
+    bool nextBkCheckedIn = nextBk?.CheckIns != null && nextBk.CheckIns.Any();
+    var todayDate = DateOnly.FromDateTime(DateTime.Today);
+    bool isNextToday = nextBk != null && nextBk.BookingDate == todayDate;
+
+    string nextPodShort = "POD 01";
+    if (nextBk?.Pod?.PodName != null)
+    {
+        var raw = nextBk.Pod.PodName;
+        nextPodShort = raw.Contains(":") ? raw.Split(':')[0].Trim().ToUpper() : raw;
+    }
+
+    int daysLeft = Model?.DaysRemaining ?? 30;
+    int progressPct = Math.Clamp((int)Math.Round(daysLeft * 100.0 / 30.0), 8, 100);
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/Index` ที่นี่)*
+
+
+### 2. หน้า `EditProfile`
+#### 2.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 2.2 Controller Action (`CustomerController.EditProfile`)
 ```csharp
 public IActionResult EditProfile(string? email, int? id)
     {
@@ -735,11 +1017,55 @@ public IActionResult EditProfile(string? email, int? id)
                       .Include(u => u.HomeBranch)
                       .OrderByDescending(u => u.UserId)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/EditProfile` ที่นี่)*
 
-#### 3. Action: `EditProfile(User data, string? newPassword)`
-- **View ที่ใช้:** `Views/Customer/EditProfile.cshtml`
-- **Controller Action:**
+#### 2.3 ตัวอย่างโค้ด View (`Views/Customer/EditProfile.cshtml`)
+```html
+@model PrivateGym.Models.User
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "ข้อมูลส่วนตัว";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    string initialChar = !string.IsNullOrEmpty(Model.FullName)
+        ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault().ToString()
+        : "P";
+}
+
+<style>
+    .ep-quick-menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .ep-quick-btn-card {
+        background: #141419;
+        border: 1px solid #282834;
+        border-radius: 13px;
+        padding: 15px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+
+    .ep-quick-btn-card:hover {
+        border-color: #e50914;
+        background: #181820;
+```
+
+#### 2.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/EditProfile` ที่นี่)*
+
+
+### 3. หน้า `EditProfile`
+#### 3.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 3.2 Controller Action (`CustomerController.EditProfile`)
 ```csharp
 [HttpPost]
     public IActionResult EditProfile(User data, string? newPassword)
@@ -767,11 +1093,55 @@ public IActionResult EditProfile(string? email, int? id)
             user.ExperienceLevel = data.ExperienceLevel;
             user.FitnessGoal = data.FitnessGoal;
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/EditProfile` ที่นี่)*
 
-#### 4. Action: `BookSession(string? email)`
-- **View ที่ใช้:** `Views/Customer/BookSession.cshtml`
-- **Controller Action:**
+#### 3.3 ตัวอย่างโค้ด View (`Views/Customer/EditProfile.cshtml`)
+```html
+@model PrivateGym.Models.User
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "ข้อมูลส่วนตัว";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    string initialChar = !string.IsNullOrEmpty(Model.FullName)
+        ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault().ToString()
+        : "P";
+}
+
+<style>
+    .ep-quick-menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .ep-quick-btn-card {
+        background: #141419;
+        border: 1px solid #282834;
+        border-radius: 13px;
+        padding: 15px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+
+    .ep-quick-btn-card:hover {
+        border-color: #e50914;
+        background: #181820;
+```
+
+#### 3.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/EditProfile` ที่นี่)*
+
+
+### 4. หน้า `BookSession`
+#### 4.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.ViewModels.BookSessionViewModel`
+
+#### 4.2 Controller Action (`CustomerController.BookSession`)
 ```csharp
 public IActionResult BookSession(string? email)
     {
@@ -799,11 +1169,55 @@ public IActionResult BookSession(string? email)
         int defaultBranchId = user.HomeBranchId ?? branches.FirstOrDefault()?.BranchId ?? 1;
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/BookSession` ที่นี่)*
 
-#### 5. Action: `BookSession(BookSessionViewModel form)`
-- **View ที่ใช้:** `Views/Customer/BookSession.cshtml`
-- **Controller Action:**
+#### 4.3 ตัวอย่างโค้ด View (`Views/Customer/BookSession.cshtml`)
+```html
+@model PrivateGym.ViewModels.BookSessionViewModel
+
+@{
+    ViewData["Title"] = "จองบริการรอบฝึกส่วนตัว (Book a Session)";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    var today = DateTime.Today;
+    var thaiCulture = new System.Globalization.CultureInfo("th-TH");
+    
+    // หาวันจันทร์ของสัปดาห์ปัจจุบัน (Monday of this week)
+    int diffFromMonday = (7 + (int)today.DayOfWeek - (int)DayOfWeek.Monday) % 7;
+    var mondayThisWeek = today.AddDays(-diffFromMonday);
+
+    // สร้างลิสต์ 7 วันของสัปดาห์ (จันทร์ - อาทิตย์)
+    var weekDays = new List<dynamic>();
+    for (int i = 0; i < 7; i++)
+    {
+        var dayDate = mondayThisWeek.AddDays(i);
+        string shortDayName = dayDate.DayOfWeek switch
+        {
+            DayOfWeek.Monday => "จ.",
+            DayOfWeek.Tuesday => "อ.",
+            DayOfWeek.Wednesday => "พ.",
+            DayOfWeek.Thursday => "พฤ.",
+            DayOfWeek.Friday => "ศ.",
+            DayOfWeek.Saturday => "ส.",
+            DayOfWeek.Sunday => "อา.",
+            _ => dayDate.ToString("ddd", thaiCulture)
+        };
+        weekDays.Add(new
+        {
+            DayName = shortDayName,
+            DayNumber = dayDate.Day,
+            Date = DateOnly.FromDateTime(dayDate),
+            IsPast = dayDate < today,
+```
+
+#### 4.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/BookSession` ที่นี่)*
+
+
+### 5. หน้า `BookSession`
+#### 5.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.ViewModels.BookSessionViewModel`
+
+#### 5.2 Controller Action (`CustomerController.BookSession`)
 ```csharp
 [HttpPost]
     public IActionResult BookSession(BookSessionViewModel form)
@@ -831,11 +1245,52 @@ public IActionResult BookSession(string? email)
             if (user == null)
             {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/BookSession` ที่นี่)*
 
-#### 6. Action: `CheckSlots(int podId, string? date, int? trainerId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 5.3 ตัวอย่างโค้ด View (`Views/Customer/BookSession.cshtml`)
+```html
+@model PrivateGym.ViewModels.BookSessionViewModel
+
+@{
+    ViewData["Title"] = "จองบริการรอบฝึกส่วนตัว (Book a Session)";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    var today = DateTime.Today;
+    var thaiCulture = new System.Globalization.CultureInfo("th-TH");
+    
+    // หาวันจันทร์ของสัปดาห์ปัจจุบัน (Monday of this week)
+    int diffFromMonday = (7 + (int)today.DayOfWeek - (int)DayOfWeek.Monday) % 7;
+    var mondayThisWeek = today.AddDays(-diffFromMonday);
+
+    // สร้างลิสต์ 7 วันของสัปดาห์ (จันทร์ - อาทิตย์)
+    var weekDays = new List<dynamic>();
+    for (int i = 0; i < 7; i++)
+    {
+        var dayDate = mondayThisWeek.AddDays(i);
+        string shortDayName = dayDate.DayOfWeek switch
+        {
+            DayOfWeek.Monday => "จ.",
+            DayOfWeek.Tuesday => "อ.",
+            DayOfWeek.Wednesday => "พ.",
+            DayOfWeek.Thursday => "พฤ.",
+            DayOfWeek.Friday => "ศ.",
+            DayOfWeek.Saturday => "ส.",
+            DayOfWeek.Sunday => "อา.",
+            _ => dayDate.ToString("ddd", thaiCulture)
+        };
+        weekDays.Add(new
+        {
+            DayName = shortDayName,
+            DayNumber = dayDate.Day,
+            Date = DateOnly.FromDateTime(dayDate),
+            IsPast = dayDate < today,
+```
+
+#### 5.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/BookSession` ที่นี่)*
+
+
+### 6. หน้า `CheckSlots`
+#### 6.1 Controller Action (`CustomerController.CheckSlots(int podId, string? date, int? trainerId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult CheckSlots(int podId, string? date, int? trainerId)
     {
@@ -863,11 +1318,13 @@ public IActionResult CheckSlots(int podId, string? date, int? trainerId)
         var allPods = _db.Pods.OrderBy(p => p.PodId).ToList();
         int requestedPod = podId > 0 ? podId : 1;
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/CheckSlots` ที่นี่)*
 
-#### 7. Action: `MyBookings(string? email, string? tab = "upcoming")`
-- **View ที่ใช้:** `Views/Customer/MyBookings.cshtml`
-- **Controller Action:**
+
+### 7. หน้า `MyBookings`
+#### 7.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 7.2 Controller Action (`CustomerController.MyBookings`)
 ```csharp
 public IActionResult MyBookings(string? email, string? tab = "upcoming")
     {
@@ -895,11 +1352,52 @@ public IActionResult MyBookings(string? email, string? tab = "upcoming")
             .FirstOrDefault()
             ?? user.MemberSubscriptions
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/MyBookings` ที่นี่)*
 
-#### 8. Action: `CheckInSession(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 7.3 ตัวอย่างโค้ด View (`Views/Customer/MyBookings.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+
+@{
+    ViewData["Title"] = "การจองของฉันและบัตรผ่านเข้าห้อง";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    var allBookings = Model ?? new List<PrivateGym.Models.Booking>();
+    var todayDate = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+    string activeTab = (ViewBag.ActiveTab as string ?? "upcoming").ToLower();
+
+    // ฟังก์ชันตรวจสอบว่ารอบจองเลยเวลาสิ้นสุด (EndTime) ไปหรือยัง และมีการเช็กอินเข้าห้องจริงหรือไม่
+    bool IsSessionExpired(PrivateGym.Models.Booking b) =>
+        b.BookingDate < todayDate || (b.BookingDate == todayDate && b.EndTime <= nowTime);
+
+    bool HasCheckIn(PrivateGym.Models.Booking b) =>
+        b.CheckIns != null && b.CheckIns.Any();
+
+    // แยกกลุ่มรายการตามเวลาจริงและสถานะการเช็กอิน:
+    // 1. การจองที่กำลังจะมาถึง / กำลังซ้อมอยู่ในห้อง (Confirmed และยังไม่เลยเวลา EndTime)
+    var upcomingList = allBookings
+        .Where(b => b.Status == "Confirmed" && !IsSessionExpired(b))
+        .OrderBy(b => b.BookingDate)
+        .ThenBy(b => b.StartTime)
+        .ToList();
+
+    // 2. ประวัติการใช้งาน (รวมทั้งที่เข้าฝึกซ้อมสำเร็จ Completed และที่เลยเวลา EndTime โดยไม่ได้เช็กอิน No-Show)
+    var historyList = allBookings
+        .Where(b => b.Status == "Completed" || (b.Status == "Confirmed" && IsSessionExpired(b)))
+        .OrderByDescending(b => b.BookingDate)
+        .ThenByDescending(b => b.StartTime)
+        .ToList();
+
+    // 3. ยกเลิกแล้ว (Cancelled)
+    var cancelledList = allBookings
+```
+
+#### 7.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/MyBookings` ที่นี่)*
+
+
+### 8. หน้า `CheckInSession`
+#### 8.1 Controller Action (`CustomerController.CheckInSession(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CheckInSession(int bookingId, string? email)
@@ -927,11 +1425,10 @@ public IActionResult MyBookings(string? email, string? tab = "upcoming")
             TempData["Error"] = "รายการจองนี้เลยเวลาสิ้นสุดเซสชันไปแล้ว ระบบได้ย้ายไปยังหน้าประวัติการใช้งาน (ไม่ได้เข้าใช้งาน) เรียบร้อยแล้วครับ";
             return RedirectToAction("MyBookings", new { email = user.Email, tab = "history" });
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/CheckInSession` ที่นี่)*
 
-#### 9. Action: `CheckOutSession(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 9. หน้า `CheckOutSession`
+#### 9.1 Controller Action (`CustomerController.CheckOutSession(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CheckOutSession(int bookingId, string? email)
@@ -959,11 +1456,10 @@ public IActionResult MyBookings(string? email, string? tab = "upcoming")
         {
             _db.CheckIns.Add(new CheckIn
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/CheckOutSession` ที่นี่)*
 
-#### 10. Action: `RescheduleBooking(int bookingId, string newDate, string newTimeSlot, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 10. หน้า `RescheduleBooking`
+#### 10.1 Controller Action (`CustomerController.RescheduleBooking(int bookingId, string newDate, string newTimeSlot, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult RescheduleBooking(int bookingId, string newDate, string newTimeSlot, string? email)
@@ -991,11 +1487,10 @@ public IActionResult MyBookings(string? email, string? tab = "upcoming")
         // ห้ามเลื่อนรอบถ้าเช็กอินเข้าห้องไปแล้ว หรือเลยเวลาจบเซสชันไปแล้ว
         if (booking.CheckIns != null && booking.CheckIns.Any())
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/RescheduleBooking` ที่นี่)*
 
-#### 11. Action: `CancelBooking(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 11. หน้า `CancelBooking`
+#### 11.1 Controller Action (`CustomerController.CancelBooking(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CancelBooking(int bookingId, string? email)
@@ -1023,11 +1518,13 @@ public IActionResult MyBookings(string? email, string? tab = "upcoming")
 
             booking.Status = "Cancelled";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/CancelBooking` ที่นี่)*
 
-#### 12. Action: `MyPackages(string? email)`
-- **View ที่ใช้:** `Views/Customer/MyPackages.cshtml`
-- **Controller Action:**
+
+### 12. หน้า `MyPackages`
+#### 12.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.MemberSubscription>`
+
+#### 12.2 Controller Action (`CustomerController.MyPackages`)
 ```csharp
 public IActionResult MyPackages(string? email)
     {
@@ -1055,11 +1552,52 @@ public IActionResult MyPackages(string? email)
 
         // STEP 2: Auto-Rollover Logic (เมื่อถึงวันสิ้นสุดรอบเดือน และมีแพ็กเกจรอบถัดไปรออยู่)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/MyPackages` ที่นี่)*
 
-#### 13. Action: `TopUpQuota(string? email, string addonType, string paymentMethod = "", string changeMode = "next_cycle", string? slipRef = "")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 12.3 ตัวอย่างโค้ด View (`Views/Customer/MyPackages.cshtml`)
+```html
+@model List<PrivateGym.Models.MemberSubscription>
+
+@{
+    ViewData["Title"] = "แพ็กเกจและสิทธิ์การใช้งาน (My Package & Quotas)";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    var todayDate = DateOnly.FromDateTime(DateTime.Today);
+    var activeSub = Model?.FirstOrDefault(s => s.Status == "Active" && s.StartDate <= todayDate) ?? Model?.FirstOrDefault();
+    var scheduledSub = ViewBag.ScheduledSub as PrivateGym.Models.MemberSubscription ?? Model?.FirstOrDefault(s => s.Status == "Active" && s.StartDate > todayDate);
+    var payments = ViewBag.Payments as List<PrivateGym.Models.Payment> ?? new List<PrivateGym.Models.Payment>();
+    var allPackages = ViewBag.AllPackages as List<PrivateGym.Models.Package> ?? new List<PrivateGym.Models.Package>();
+    string preferredMethod = ViewBag.PreferredPaymentMethod as string ?? "PromptPay";
+    bool isNextCyclePaid = ViewBag.IsNextCyclePaid != null ? (bool)ViewBag.IsNextCyclePaid : false;
+
+    string FormatMethodThai(string? m)
+    {
+        if (m == "CreditCard") return "ตัดบัตรเครดิต/เดบิตอัตโนมัติ";
+        if (m == "BankTransfer") return "โอนผ่านบัญชีธนาคาร";
+        return "สแกน QR PromptPay";
+    }
+
+    bool isVip = activeSub?.Package?.IsVip ?? false;
+    string pkgName = activeSub?.Package?.PackageName ?? "Performance Pro";
+    string pkgDesc = activeSub?.Package?.Description ?? "เข้าใช้ห้องซ้อมส่วนตัวขั้นสูง พร้อมชั่วโมงโค้ชฝึกสอนตัวต่อตัว และตรวจวัดมวลกล้ามเนื้อและไขมันไม่จำกัดสาขา";
+    decimal pkgPrice = activeSub?.Package?.Price ?? 8900m;
+    int pkgDuration = activeSub?.Package?.DurationDays ?? 30;
+    DateOnly currentEndDate = activeSub?.EndDate ?? DateOnly.FromDateTime(DateTime.Today.AddDays(30));
+    DateOnly nextCycleStartDate = currentEndDate.AddDays(1);
+
+    int remPods = activeSub?.RemainingPods ?? 0;
+    int maxPods = activeSub?.Package?.PodQuota ?? 8;
+    if (remPods > maxPods && maxPods > 0) maxPods = remPods;
+    int usedPods = Math.Max(0, maxPods - remPods);
+    int podPct = isVip ? 100 : (maxPods > 0 ? Math.Min(100, (remPods * 100) / maxPods) : 0);
+
+```
+
+#### 12.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/MyPackages` ที่นี่)*
+
+
+### 13. หน้า `TopUpQuota`
+#### 13.1 Controller Action (`CustomerController.TopUpQuota(string? email, string addonType, string paymentMethod = "", string changeMode = "next_cycle", string? slipRef = "")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult TopUpQuota(string? email, string addonType, string paymentMethod = "", string changeMode = "next_cycle", string? slipRef = "")
@@ -1087,11 +1625,10 @@ public IActionResult MyPackages(string? email)
         // ตรวจสอบ PaymentMethod ให้ตรงกับ ENUM('CreditCard','PromptPay','BankTransfer') ใน MySQL 100%
         string savedMethod = lastPayment?.PaymentMethod ?? "PromptPay";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/TopUpQuota` ที่นี่)*
 
-#### 14. Action: `CancelScheduledPlan(string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 14. หน้า `CancelScheduledPlan`
+#### 14.1 Controller Action (`CustomerController.CancelScheduledPlan(string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CancelScheduledPlan(string? email)
@@ -1119,11 +1656,10 @@ public IActionResult MyPackages(string? email)
 
         if (!pendingPayments.Any())
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/CancelScheduledPlan` ที่นี่)*
 
-#### 15. Action: `PayScheduledPlanNow(string? email, string paymentMethod = "", string? slipRef = "")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 15. หน้า `PayScheduledPlanNow`
+#### 15.1 Controller Action (`CustomerController.PayScheduledPlanNow(string? email, string paymentMethod = "", string? slipRef = "")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult PayScheduledPlanNow(string? email, string paymentMethod = "", string? slipRef = "")
@@ -1151,11 +1687,10 @@ public IActionResult MyPackages(string? email)
 
         string cleanSlip = !string.IsNullOrWhiteSpace(slipRef)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/PayScheduledPlanNow` ที่นี่)*
 
-#### 16. Action: `UpdatePaymentMethod(string? email, string paymentMethod)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 16. หน้า `UpdatePaymentMethod`
+#### 16.1 Controller Action (`CustomerController.UpdatePaymentMethod(string? email, string paymentMethod)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult UpdatePaymentMethod(string? email, string paymentMethod)
@@ -1183,11 +1718,13 @@ public IActionResult MyPackages(string? email)
         var latestPayment = _db.Payments
             .Where(p => p.UserId == user.UserId)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/UpdatePaymentMethod` ที่นี่)*
 
-#### 17. Action: `ServiceHistory(string? email, string? filter = "all")`
-- **View ที่ใช้:** `Views/Customer/ServiceHistory.cshtml`
-- **Controller Action:**
+
+### 17. หน้า `ServiceHistory`
+#### 17.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 17.2 Controller Action (`CustomerController.ServiceHistory`)
 ```csharp
 public IActionResult ServiceHistory(string? email, string? filter = "all")
     {
@@ -1215,11 +1752,55 @@ public IActionResult ServiceHistory(string? email, string? filter = "all")
             .Where(b =>
                 b.Status == "Completed" ||
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/ServiceHistory` ที่นี่)*
 
-#### 18. Action: `Support(string? email)`
-- **View ที่ใช้:** `Views/Customer/Support.cshtml`
-- **Controller Action:**
+#### 17.3 ตัวอย่างโค้ด View (`Views/Customer/ServiceHistory.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+
+@{
+    ViewData["Title"] = "ประวัติการใช้บริการ";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+
+    var allItems = Model ?? new List<PrivateGym.Models.Booking>();
+    var todayDate = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+    string currentFilter = (ViewBag.Filter as string ?? "all").ToLower();
+    var workoutLogsByBooking = ViewBag.WorkoutLogsByBooking as Dictionary<int, Dictionary<string, string>>
+                               ?? new Dictionary<int, Dictionary<string, string>>();
+
+    bool IsExpired(PrivateGym.Models.Booking b) =>
+        b.BookingDate < todayDate || (b.BookingDate == todayDate && b.EndTime <= nowTime);
+
+    bool HasCheckedIn(PrivateGym.Models.Booking b) =>
+        b.CheckIns != null && b.CheckIns.Any();
+
+    string FormatShortThaiDate(DateOnly d)
+    {
+        string[] months = { "", "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค." };
+        return $"{d.Day} {months[d.Month]} {d.Year}";
+    }
+
+    // นับเฉพาะเซสชันที่เข้าฝึกซ้อมจริง (Completed หรือมีการเช็กอินเข้าห้องจริง) ไม่นับรวมรายการที่ไม่ได้เข้าใช้งาน (No-Show)
+    var attendedSessions = allItems
+        .Where(b => b.Status == "Completed" || (b.Status == "Confirmed" && HasCheckedIn(b)))
+        .ToList();
+
+    var noShowSessions = allItems
+        .Where(b => b.Status == "Confirmed" && IsExpired(b) && !HasCheckedIn(b))
+        .ToList();
+
+    int totalAttendedCount = attendedSessions.Count;
+```
+
+#### 17.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/ServiceHistory` ที่นี่)*
+
+
+### 18. หน้า `Support`
+#### 18.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 18.2 Controller Action (`CustomerController.Support`)
 ```csharp
 public IActionResult Support(string? email)
     {
@@ -1247,11 +1828,55 @@ public IActionResult Support(string? email)
     }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/Support` ที่นี่)*
 
-#### 19. Action: `Profile(string? email)`
-- **View ที่ใช้:** `Views/Customer/Profile.cshtml`
-- **Controller Action:**
+#### 18.3 ตัวอย่างโค้ด View (`Views/Customer/Support.cshtml`)
+```html
+@model PrivateGym.Models.User
+@using PrivateGym.Models
+
+@{
+    ViewData["Title"] = "ติดต่อสอบถาม";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    string homeBranchName = Model?.HomeBranch?.BranchName ?? "สาขาทองหล่อ";
+}
+
+<style>
+    .sp-wrap {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Top Direct Contact Strip (3 Cards) */
+    .sp-contact-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .sp-channel-card {
+        background: #121216;
+        border: 1px solid #24242c;
+        border-radius: 14px;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+```
+
+#### 18.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/Support` ที่นี่)*
+
+
+### 19. หน้า `Profile`
+#### 19.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 19.2 Controller Action (`CustomerController.Profile`)
 ```csharp
 public IActionResult Profile(string? email)
     {
@@ -1278,11 +1903,55 @@ public IActionResult Profile(string? email)
 }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/Profile` ที่นี่)*
 
-#### 20. Action: `Settings(string? email)`
-- **View ที่ใช้:** `Views/Customer/Settings.cshtml`
-- **Controller Action:**
+#### 19.3 ตัวอย่างโค้ด View (`Views/Customer/Profile.cshtml`)
+```html
+@model PrivateGym.Models.User
+@{
+    ViewData["Title"] = "My profile";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+    string username = !string.IsNullOrEmpty(Model.Email) ? Model.Email.Split('@')[0] : "member";
+    string initialChar = !string.IsNullOrEmpty(Model.FullName) ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault().ToString() : "P";
+}
+
+<div class="pg-app-container">
+    <!-- Top Bar: My profile, Fire Streak, Settings Gear -->
+    <header class="pg-app-header">
+        <h1 class="pg-app-title">My profile</h1>
+        <div class="pg-header-actions">
+            <div class="pg-streak-badge" title="Daily Workout Streak">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                </svg>
+                <span>5</span>
+            </div>
+            <a asp-controller="Customer" asp-action="Settings" asp-route-email="@Model.Email" class="pg-icon-circle-btn" aria-label="Settings" title="Settings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </a>
+            <button type="button" class="btn text-white p-2 border-0" onclick="openSidebar()" aria-label="Open Menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+```
+
+#### 19.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/Profile` ที่นี่)*
+
+
+### 20. หน้า `Settings`
+#### 20.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 20.2 Controller Action (`CustomerController.Settings`)
 ```csharp
 public IActionResult Settings(string? email)
     {
@@ -1304,11 +1973,52 @@ public IActionResult Settings(string? email)
 }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/Settings` ที่นี่)*
 
-#### 21. Action: `DeleteAccount(int userId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 20.3 ตัวอย่างโค้ด View (`Views/Customer/Settings.cshtml`)
+```html
+@model PrivateGym.Models.User
+@{
+    ViewData["Title"] = "Settings";
+    Layout = "~/Views/Shared/Customer/_CustomerLayout.cshtml";
+    string username = !string.IsNullOrEmpty(Model.Email) ? Model.Email.Split('@')[0] : "member";
+    string initialChar = !string.IsNullOrEmpty(Model.FullName) ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault().ToString() : "P";
+}
+
+<div class="pg-app-container">
+    <!-- Header: Back Arrow, Centered "Settings", Right Hamburger -->
+    <header class="pg-app-header">
+        <a asp-controller="Customer" asp-action="Profile" asp-route-email="@Model.Email" class="pg-back-btn" aria-label="Go Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </a>
+        <h1 class="pg-app-header-center">Settings</h1>
+        <button type="button" class="btn text-white p-2 border-0" id="settingsBurgerBtn" onclick="openSidebar()" aria-label="Open Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Mini Profile Card: Avatar + Name + @username + Chevron > -->
+    <a asp-controller="Customer" asp-action="EditProfile" asp-route-email="@Model.Email" class="pg-user-mini-card">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80" 
+             alt="@Model.FullName" 
+             class="pg-mini-avatar" 
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="pg-mini-avatar d-flex align-items-center justify-content-center text-white fw-bold bg-dark" style="display: none !important;">
+            @initialChar
+```
+
+#### 20.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Customer/Settings` ที่นี่)*
+
+
+### 21. หน้า `DeleteAccount`
+#### 21.1 Controller Action (`CustomerController.DeleteAccount(int userId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult DeleteAccount(int userId)
@@ -1324,14 +2034,16 @@ public IActionResult Settings(string? email)
 }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Customer/DeleteAccount` ที่นี่)*
+
 
 
 ### Staff Portal (`StaffController`)
 
-#### 1. Action: `Index(string? email, string? tab = "today", string? search = "", int? branchId = null)`
-- **View ที่ใช้:** `Views/Staff/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 1.2 Controller Action (`StaffController.Index`)
 ```csharp
 public IActionResult Index(string? email, string? tab = "today", string? search = "", int? branchId = null)
     {
@@ -1359,11 +2071,52 @@ public IActionResult Index(string? email, string? tab = "today", string? search 
         if (selectedBranchId > 0)
         {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/Index` ที่นี่)*
 
-#### 2. Action: `AddHandoverNote(string note, string? email, string? tab, int? branchId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 1.3 ตัวอย่างโค้ด View (`Views/Staff/Index.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@{
+    Layout = "~/Views/Shared/Staff/_StaffLayout.cshtml";
+    ViewData["Title"] = "หน้างานและเช็กอิน (Operations Desk)";
+    ViewData["ActiveMenu"] = "Dashboard";
+
+    string staffEmail = ViewBag.Email ?? "staff@privategym.club";
+    string currentTab = ViewBag.Tab ?? "today";
+    string search = ViewBag.Search ?? "";
+
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    int selectedBranchId = ViewBag.SelectedBranchId != null ? (int)ViewBag.SelectedBranchId : 0;
+    var pods = ViewBag.Pods as List<Pod> ?? new List<Pod>();
+    var todayBookings = ViewBag.TodayBookings as List<Booking> ?? new List<Booking>();
+    var slotLocks = ViewBag.SlotLocks as List<Booking> ?? new List<Booking>();
+    var maintenanceLogs = ViewBag.MaintenanceLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+    var handoverNotes = ViewBag.HandoverNotes as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+
+    int todayCount = ViewBag.TodayCount ?? 0;
+    int todayTotalCount = ViewBag.TodayTotalCount ?? 0;
+    int todayCheckedInCount = ViewBag.TodayCheckedInCount ?? 0;
+    int inRoomCount = ViewBag.InRoomCount ?? 0;
+    int upcomingCount = ViewBag.UpcomingCount ?? 0;
+    int availablePods = ViewBag.AvailablePods ?? 0;
+    int maintenancePods = ViewBag.MaintenancePods ?? 0;
+    int totalPods = ViewBag.TotalPods ?? 0;
+
+    int checkInPct = todayTotalCount > 0 ? (int)Math.Round(todayCheckedInCount * 100.0 / todayTotalCount) : 0;
+    int occupancyPct = totalPods > 0 ? (int)Math.Round(inRoomCount * 100.0 / totalPods) : 0;
+    int readyPct = totalPods > 0 ? (int)Math.Round(availablePods * 100.0 / totalPods) : 0;
+    int queuePct = upcomingCount > 0 ? (int)Math.Round(todayCount * 100.0 / upcomingCount) : 0;
+
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+    var selectedBranchObj = branches.FirstOrDefault(b => b.BranchId == selectedBranchId);
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Staff/Index` ที่นี่)*
+
+
+### 2. หน้า `AddHandoverNote`
+#### 2.1 Controller Action (`StaffController.AddHandoverNote(string note, string? email, string? tab, int? branchId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AddHandoverNote(string note, string? email, string? tab, int? branchId)
     {
@@ -1391,11 +2144,10 @@ public IActionResult AddHandoverNote(string note, string? email, string? tab, in
         if (booking == null)
         {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/AddHandoverNote` ที่นี่)*
 
-#### 3. Action: `CheckInMember(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 3. หน้า `CheckInMember`
+#### 3.1 Controller Action (`StaffController.CheckInMember(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CheckInMember(int bookingId, string? email)
@@ -1423,11 +2175,10 @@ public IActionResult AddHandoverNote(string note, string? email, string? tab, in
             });
             _db.SaveChanges();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/CheckInMember` ที่นี่)*
 
-#### 4. Action: `CheckOutMember(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 4. หน้า `CheckOutMember`
+#### 4.1 Controller Action (`StaffController.CheckOutMember(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult CheckOutMember(int bookingId, string? email)
@@ -1455,11 +2206,13 @@ public IActionResult AddHandoverNote(string note, string? email, string? tab, in
             {
                 BookingId = booking.BookingId,
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/CheckOutMember` ที่นี่)*
 
-#### 5. Action: `Pods(string? email)`
-- **View ที่ใช้:** `Views/Staff/Pods.cshtml`
-- **Controller Action:**
+
+### 5. หน้า `Pods`
+#### 5.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Pod>`
+
+#### 5.2 Controller Action (`StaffController.Pods`)
 ```csharp
 public IActionResult Pods(string? email)
     {
@@ -1487,11 +2240,52 @@ public IActionResult Pods(string? email)
             .Include(b => b.User)
             .Where(b => b.BookingDate >= today && b.Status == "Confirmed" && b.User != null && (b.User.Role == null || b.User.Role.RoleName != "Member"))
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/Pods` ที่นี่)*
 
-#### 6. Action: `LockPodSlot(int podId, string date, string startTime, string? reason, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 5.3 ตัวอย่างโค้ด View (`Views/Staff/Pods.cshtml`)
+```html
+@model List<PrivateGym.Models.Pod>
+@using PrivateGym.Models
+
+@{
+    ViewData["Title"] = "สถานะห้องซ้อม Pod";
+    Layout = "~/Views/Shared/Staff/_StaffLayout.cshtml";
+
+    var pods = Model ?? new List<Pod>();
+    var todayBookings = ViewBag.TodayBookings as List<Booking> ?? new List<Booking>();
+    var slotLocks = ViewBag.SlotLocks as List<Booking> ?? new List<Booking>();
+    var maintenanceLogs = ViewBag.MaintenanceLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+    var todayStr = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+
+    var podStatuses = pods.Select(pod =>
+    {
+        bool isMaint = pod.Status == "Maintenance";
+        var podLocks = slotLocks.Where(l => l.PodId == pod.PodId).ToList();
+        var currentSession = todayBookings.FirstOrDefault(b =>
+            b.PodId == pod.PodId &&
+            b.User != null && b.User.RoleId == 4 &&
+            ((b.CheckIns != null && b.CheckIns.Any()) || (b.StartTime <= nowTime && b.EndTime > nowTime)));
+        var nextSession = todayBookings.FirstOrDefault(b =>
+            b.PodId == pod.PodId && b.User != null && b.User.RoleId == 4 && b.StartTime > nowTime);
+        string statusKey = isMaint ? "maintenance" : (currentSession != null ? "occupied" : "ready");
+
+        return new
+        {
+            Pod = pod,
+            IsMaint = isMaint,
+            Locks = podLocks,
+            CurrentSession = currentSession,
+            NextSession = nextSession,
+            StatusKey = statusKey,
+            BranchName = pod.Branch?.BranchName ?? "สาขาหลัก"
+```
+
+#### 5.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Staff/Pods` ที่นี่)*
+
+
+### 6. หน้า `LockPodSlot`
+#### 6.1 Controller Action (`StaffController.LockPodSlot(int podId, string date, string startTime, string? reason, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult LockPodSlot(int podId, string date, string startTime, string? reason, string? email)
@@ -1519,11 +2313,10 @@ public IActionResult Pods(string? email)
                 string cleanReason = string.IsNullOrWhiteSpace(reason) ? "ปิดปรับปรุงและตรวจเช็กห้องตามรอบ" : reason.Trim();
                 _db.Bookings.Add(new Booking
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/LockPodSlot` ที่นี่)*
 
-#### 7. Action: `UnlockPodSlot(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 7. หน้า `UnlockPodSlot`
+#### 7.1 Controller Action (`StaffController.UnlockPodSlot(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult UnlockPodSlot(int bookingId, string? email)
@@ -1551,11 +2344,10 @@ public IActionResult Pods(string? email)
     public IActionResult TogglePodStatus(int podId, string? reason, string? email)
     {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/UnlockPodSlot` ที่นี่)*
 
-#### 8. Action: `TogglePodStatus(int podId, string? reason, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 8. หน้า `TogglePodStatus`
+#### 8.1 Controller Action (`StaffController.TogglePodStatus(int podId, string? reason, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult TogglePodStatus(int podId, string? reason, string? email)
@@ -1583,11 +2375,13 @@ public IActionResult Pods(string? email)
         }
         return RedirectToAction("Pods", new { email });
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/TogglePodStatus` ที่นี่)*
 
-#### 9. Action: `Members(string? email, string? search = "")`
-- **View ที่ใช้:** `Views/Staff/Members.cshtml`
-- **Controller Action:**
+
+### 9. หน้า `Members`
+#### 9.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.User>`
+
+#### 9.2 Controller Action (`StaffController.Members`)
 ```csharp
 public IActionResult Members(string? email, string? search = "")
     {
@@ -1615,11 +2409,55 @@ public IActionResult Members(string? email, string? search = "")
 
         ViewBag.Search = search ?? "";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/Members` ที่นี่)*
 
-#### 10. Action: `History(string? email)`
-- **View ที่ใช้:** `Views/Staff/History.cshtml`
-- **Controller Action:**
+#### 9.3 ตัวอย่างโค้ด View (`Views/Staff/Members.cshtml`)
+```html
+@model List<PrivateGym.Models.User>
+
+@{
+    ViewData["Title"] = "รายชื่อสมาชิก";
+    Layout = "~/Views/Shared/Staff/_StaffLayout.cshtml";
+
+    var members = Model ?? new List<PrivateGym.Models.User>();
+    string search = ViewBag.Search as string ?? "";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<main class="cd-content">
+    <!-- Mobile Top Bar -->
+    <div class="pg-m-topbar d-flex d-lg-none">
+        <a asp-controller="Staff" asp-action="Index" asp-route-email="@ViewBag.Email" class="pg-m-topbar-logo-left">
+            <img src="~/images/logo.png" alt="PrivateGym" />
+        </a>
+        <span class="pg-m-topbar-center">รายชื่อสมาชิก</span>
+        <div class="pg-m-topbar-right">
+            <button type="button" class="btn text-white p-1 border-0" onclick="openStaffSidebar()" aria-label="เปิดเมนู">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h1 class="cd-page-title d-none d-lg-block" style="margin-bottom: 4px;">ฐานข้อมูลสมาชิกประจำสาขา</h1>
+            <p class="cd-page-subtext mb-0">ตรวจสอบสถานะสมาชิก แพ็กเกจปัจจุบัน และโควต้าคงเหลือของลูกค้า</p>
+        </div>
+
+```
+
+#### 9.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Staff/Members` ที่นี่)*
+
+
+### 10. หน้า `History`
+#### 10.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 10.2 Controller Action (`StaffController.History`)
 ```csharp
 public IActionResult History(string? email)
     {
@@ -1647,11 +2485,55 @@ public IActionResult History(string? email)
                  (b.CheckIns != null && b.CheckIns.Any()) ||
                  b.BookingDate < today ||
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/History` ที่นี่)*
 
-#### 11. Action: `Schedule(string? date, string? viewMode, int? branchId, string? email)`
-- **View ที่ใช้:** `Views/Staff/Schedule.cshtml`
-- **Controller Action:**
+#### 10.3 ตัวอย่างโค้ด View (`Views/Staff/History.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+
+@{
+    ViewData["Title"] = "ประวัติเข้า-ออกสาขา";
+    Layout = "~/Views/Shared/Staff/_StaffLayout.cshtml";
+
+    var list = Model ?? new List<PrivateGym.Models.Booking>();
+}
+
+<main class="cd-content">
+    <!-- Mobile Top Bar -->
+    <div class="pg-m-topbar d-flex d-lg-none">
+        <a asp-controller="Staff" asp-action="Index" asp-route-email="@ViewBag.Email" class="pg-m-topbar-logo-left">
+            <img src="~/images/logo.png" alt="PrivateGym" />
+        </a>
+        <span class="pg-m-topbar-center">ประวัติเข้า-ออกสาขา</span>
+        <div class="pg-m-topbar-right">
+            <button type="button" class="btn text-white p-1 border-0" onclick="openStaffSidebar()" aria-label="เปิดเมนู">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="cd-page-header d-none d-lg-flex" style="margin-bottom: 18px;">
+        <div>
+            <h1 class="cd-page-title">บันทึกการเข้า-ออกสาขาย้อนหลัง</h1>
+            <p class="cd-page-subtext">ประวัติการเช็กอินเข้าห้องซ้อม เวลาเข้า-ออกจริง และรายการที่สมาชิกไม่ได้เข้าใช้งาน</p>
+        </div>
+    </div>
+
+    <div class="st-table-card">
+```
+
+#### 10.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Staff/History` ที่นี่)*
+
+
+### 11. หน้า `Schedule`
+#### 11.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 11.2 Controller Action (`StaffController.Schedule`)
 ```csharp
 [HttpGet]
     public IActionResult Schedule(string? date, string? viewMode, int? branchId, string? email)
@@ -1679,14 +2561,58 @@ public IActionResult History(string? email)
         var branches = _db.Branches
             .ToList()
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Staff/Schedule` ที่นี่)*
+
+#### 11.3 ตัวอย่างโค้ด View (`Views/Staff/Schedule.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+
+@{
+    ViewData["Title"] = "ตารางการใช้ห้อง (Schedule)";
+    Layout = "~/Views/Shared/Staff/_StaffLayout.cshtml";
+
+    var bookings = Model ?? new List<Booking>();
+    var pods = ViewBag.Pods as List<Pod> ?? new List<Pod>();
+    var trainers = ViewBag.Trainers as List<Trainer> ?? new List<Trainer>();
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var branchPodCounts = ViewBag.BranchPodCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    int totalAllPods = ViewBag.TotalAllPods is int tap ? tap : 0;
+    int selectedBranchId = ViewBag.SelectedBranchId is int sb ? sb : 0;
+    var selectedDate = ViewBag.SelectedDate is DateOnly sd ? sd : DateOnly.FromDateTime(DateTime.Today);
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+    string viewMode = ViewBag.ViewMode as string ?? "pod";
+
+    var slots = new[]
+    {
+        new { Code = "SLOT 01", Start = "08:00", End = "09:15", StartTime = new TimeOnly(8, 0),  EndTime = new TimeOnly(9, 15),  IsPeak = false },
+        new { Code = "SLOT 02", Start = "09:30", End = "10:45", StartTime = new TimeOnly(9, 30), EndTime = new TimeOnly(10, 45), IsPeak = false },
+        new { Code = "SLOT 03", Start = "11:00", End = "12:15", StartTime = new TimeOnly(11, 0), EndTime = new TimeOnly(12, 15), IsPeak = false },
+        new { Code = "SLOT 04", Start = "14:00", End = "15:15", StartTime = new TimeOnly(14, 0), EndTime = new TimeOnly(15, 15), IsPeak = false },
+        new { Code = "SLOT 05", Start = "18:00", End = "19:15", StartTime = new TimeOnly(18, 0), EndTime = new TimeOnly(19, 15), IsPeak = true },
+        new { Code = "SLOT 06", Start = "19:30", End = "20:45", StartTime = new TimeOnly(19, 30), EndTime = new TimeOnly(20, 45), IsPeak = true }
+    };
+
+    int totalCapacitySlots = pods.Count * slots.Length;
+    int bookedSlotsCount = bookings.Count;
+    int availableSlotsCount = Math.Max(0, totalCapacitySlots - bookedSlotsCount);
+    double occupancyPct = totalCapacitySlots > 0 ? Math.Round((double)bookedSlotsCount * 100.0 / totalCapacitySlots, 1) : 0;
+
+    int checkedInOrCompleted = bookings.Count(b => b.Status == "Completed" || (b.CheckIns != null && b.CheckIns.Any()));
+```
+
+#### 11.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Staff/Schedule` ที่นี่)*
+
 
 
 ### Trainer Portal (`TrainerController`)
 
-#### 1. Action: `Index(string? email, int? selectedBookingId = null)`
-- **View ที่ใช้:** `Views/Trainer/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 1.2 Controller Action (`TrainerController.Index`)
 ```csharp
 public IActionResult Index(string? email, int? selectedBookingId = null)
     {
@@ -1714,9 +2640,52 @@ public IActionResult Index(string? email, int? selectedBookingId = null)
             .ThenBy(b => b.StartTime)
             .ToList();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/Index` ที่นี่)*
 
-#### 2. Action: `SaveWorkoutLog(int bookingId,
+#### 1.3 ตัวอย่างโค้ด View (`Views/Trainer/Index.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@{
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+    ViewData["Title"] = "แดชบอร์ดและบันทึกการฝึกสอน";
+
+    string trainerEmail = ViewBag.Email ?? "alex@privategym.club";
+    var todaySchedule = ViewBag.TodaySchedule as List<Booking> ?? new List<Booking>();
+    var activeBooking = ViewBag.ActiveBooking as Booking;
+    var workoutLogs = ViewBag.WorkoutLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+    var loggedBookingIds = ViewBag.LoggedBookingIds as HashSet<int> ?? new HashSet<int>();
+    var managedClients = ViewBag.ManagedClients as List<Booking> ?? new List<Booking>();
+
+    int todayTotal = ViewBag.TodayTotal ?? 0;
+    int todayCompleted = ViewBag.TodayCompleted ?? 0;
+    int upcomingCount = ViewBag.UpcomingCount ?? 0;
+    int pendingLogsCount = ViewBag.PendingLogsCount ?? 0;
+    int clientCount = ViewBag.ClientCount ?? 0;
+    var nextSlot = ViewBag.NextSlot as Booking;
+
+    Dictionary<string, string>? existingActiveLog = activeBooking != null
+        ? workoutLogs.FirstOrDefault(l => l.GetValueOrDefault("BookingId") == activeBooking.BookingId.ToString())
+        : null;
+}
+
+<style>
+    .tr-top-strip {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+    .tr-kpi-grid {
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/Index` ที่นี่)*
+
+
+### 2. หน้า `SaveWorkoutLog`
+#### 2.1 Controller Action (`TrainerController.SaveWorkoutLog(int bookingId,
         string? email,
         string? exercisesJson,
         string? primaryMovement,
@@ -1724,9 +2693,7 @@ public IActionResult Index(string? email, int? selectedBookingId = null)
         string? topLoad,
         string? rpe,
         string? feedbackNote,
-        bool completeNow = false)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+        bool completeNow = false)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult SaveWorkoutLog(
         int bookingId,
@@ -1754,11 +2721,10 @@ public IActionResult SaveWorkoutLog(
             return RedirectToAction("Index", new { email = trainer.User?.Email ?? email });
         }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/SaveWorkoutLog` ที่นี่)*
 
-#### 3. Action: `CompleteSession(int bookingId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 3. หน้า `CompleteSession`
+#### 3.1 Controller Action (`TrainerController.CompleteSession(int bookingId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult CompleteSession(int bookingId, string? email)
     {
@@ -1786,11 +2752,13 @@ public IActionResult CompleteSession(int bookingId, string? email)
     // 2. ตารางของฉัน (MY WEEKLY SCHEDULE)
     // ================================================================
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/CompleteSession` ที่นี่)*
 
-#### 4. Action: `Schedule(string? email, string? weekStart = null)`
-- **View ที่ใช้:** `Views/Trainer/Schedule.cshtml`
-- **Controller Action:**
+
+### 4. หน้า `Schedule`
+#### 4.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 4.2 Controller Action (`TrainerController.Schedule`)
 ```csharp
 public IActionResult Schedule(string? email, string? weekStart = null)
     {
@@ -1818,11 +2786,55 @@ public IActionResult Schedule(string? email, string? weekStart = null)
             .Include(b => b.CheckIns)
             .Where(b => b.TrainerId == trainer.TrainerId &&
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/Schedule` ที่นี่)*
 
-#### 5. Action: `Availability(string? email)`
-- **View ที่ใช้:** `Views/Trainer/Availability.cshtml`
-- **Controller Action:**
+#### 4.3 ตัวอย่างโค้ด View (`Views/Trainer/Schedule.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@using PrivateGym.Controllers
+@{
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+    ViewData["Title"] = "ตารางของฉัน (My Schedule)";
+
+    string trainerEmail = ViewBag.Email ?? "alex@privategym.club";
+    var monday = (DateOnly)(ViewBag.Monday ?? DateOnly.FromDateTime(DateTime.Today));
+    var sunday = (DateOnly)(ViewBag.Sunday ?? monday.AddDays(6));
+    string prevWeek = ViewBag.PrevWeek ?? monday.AddDays(-7).ToString("yyyy-MM-dd");
+    string nextWeek = ViewBag.NextWeek ?? monday.AddDays(7).ToString("yyyy-MM-dd");
+
+    var branchPods = ViewBag.BranchPods as List<Pod> ?? new List<Pod>();
+    var availability = ViewBag.Availability as TrainerController.TrainerAvailabilityConfig;
+    double weeklyOpenHours = ViewBag.WeeklyOpenHours != null ? Convert.ToDouble(ViewBag.WeeklyOpenHours) : 45;
+    double taughtHours = ViewBag.TaughtHours != null ? Convert.ToDouble(ViewBag.TaughtHours) : 0;
+    int capacityPct = ViewBag.CapacityPct ?? 0;
+
+    int doneCount = Model.Count(b => b.Status == "Completed");
+    int pendingCount = Model.Count(b => b.Status == "Confirmed");
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+
+    string[] dayLabels = new[] { "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา." };
+
+    var timeRows = new[]
+    {
+        new { Label = "07:30", Tag = "SLOT 01", MinStart = new TimeOnly(6, 0), MaxStart = new TimeOnly(8, 59) },
+        new { Label = "09:00", Tag = "SLOT 02", MinStart = new TimeOnly(9, 0), MaxStart = new TimeOnly(10, 29) },
+        new { Label = "10:30", Tag = "SLOT 03", MinStart = new TimeOnly(10, 30), MaxStart = new TimeOnly(11, 59) },
+        new { Label = "12:00", Tag = "MIDDAY",  MinStart = new TimeOnly(12, 0), MaxStart = new TimeOnly(13, 59) },
+        new { Label = "14:00", Tag = "SLOT 04", MinStart = new TimeOnly(14, 0), MaxStart = new TimeOnly(15, 29) },
+        new { Label = "15:30", Tag = "SLOT 05", MinStart = new TimeOnly(15, 30), MaxStart = new TimeOnly(17, 59) },
+        new { Label = "18:00", Tag = "PRIME A", MinStart = new TimeOnly(18, 0), MaxStart = new TimeOnly(19, 29) },
+```
+
+#### 4.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/Schedule` ที่นี่)*
+
+
+### 5. หน้า `Availability`
+#### 5.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Controllers.TrainerController.TrainerAvailabilityConfig`
+
+#### 5.2 Controller Action (`TrainerController.Availability`)
 ```csharp
 public IActionResult Availability(string? email)
     {
@@ -1850,11 +2862,52 @@ public IActionResult Availability(string? email)
         {
             foreach (var item in selectedSlots)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/Availability` ที่นี่)*
 
-#### 6. Action: `SaveWeeklyAvailability(string? email, int[]? activeDays, string[]? selectedSlots)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 5.3 ตัวอย่างโค้ด View (`Views/Trainer/Availability.cshtml`)
+```html
+@model PrivateGym.Controllers.TrainerController.TrainerAvailabilityConfig
+@using PrivateGym.Controllers
+@{
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+    ViewData["Title"] = "จัดการเวลาว่าง & สล็อตการสอน (Availability)";
+    string trainerEmail = ViewBag.Email ?? "alex@privategym.club";
+    double totalWeeklyHours = Math.Round(Model.WeeklyDays.Where(d => d.IsActive).Sum(d => d.HoursPerDay), 1);
+    int totalWeeklySlots = Model.WeeklyDays.Where(d => d.IsActive).Sum(d => d.EnabledSlots.Count);
+    int activeDaysCount = Model.WeeklyDays.Count(d => d.IsActive);
+}
+
+<style>
+    .av-panel {
+        background: #09090b;
+        border: 1px solid #27272a;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+    .av-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 20px;
+        border-bottom: 1px solid #27272a;
+        background: #0c0c0f;
+    }
+
+    /* Pill Toggle Switch */
+    .av-switch {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 22px;
+```
+
+#### 5.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/Availability` ที่นี่)*
+
+
+### 6. หน้า `SaveWeeklyAvailability`
+#### 6.1 Controller Action (`TrainerController.SaveWeeklyAvailability(string? email, int[]? activeDays, string[]? selectedSlots)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult SaveWeeklyAvailability(string? email, int[]? activeDays, string[]? selectedSlots)
     {
@@ -1882,11 +2935,10 @@ public IActionResult SaveWeeklyAvailability(string? email, int[]? activeDays, st
         {
             var day = config.WeeklyDays[i];
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/SaveWeeklyAvailability` ที่นี่)*
 
-#### 7. Action: `AddDateOverride(string? email, string blockDate, string blockType, string? timeWindow, string reason)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 7. หน้า `AddDateOverride`
+#### 7.1 Controller Action (`TrainerController.AddDateOverride(string? email, string blockDate, string blockType, string? timeWindow, string reason)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AddDateOverride(string? email, string blockDate, string blockType, string? timeWindow, string reason)
     {
@@ -1914,11 +2966,10 @@ public IActionResult AddDateOverride(string? email, string blockDate, string blo
         return RedirectToAction("Availability", new { email = trainer.User?.Email ?? email });
     }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/AddDateOverride` ที่นี่)*
 
-#### 8. Action: `DeleteDateOverride(string? email, string overrideId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 8. หน้า `DeleteDateOverride`
+#### 8.1 Controller Action (`TrainerController.DeleteDateOverride(string? email, string overrideId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult DeleteDateOverride(string? email, string overrideId)
     {
@@ -1946,11 +2997,13 @@ public IActionResult DeleteDateOverride(string? email, string overrideId)
 
         var trainerBookings = _db.Bookings
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/DeleteDateOverride` ที่นี่)*
 
-#### 9. Action: `Clients(string? email, string? search = "", string? statusFilter = "all")`
-- **View ที่ใช้:** `Views/Trainer/Clients.cshtml`
-- **Controller Action:**
+
+### 9. หน้า `Clients`
+#### 9.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.User>`
+
+#### 9.2 Controller Action (`TrainerController.Clients`)
 ```csharp
 public IActionResult Clients(string? email, string? search = "", string? statusFilter = "all")
     {
@@ -1978,11 +3031,55 @@ public IActionResult Clients(string? email, string? search = "", string? statusF
             .Select(g => g.First().User)
             .Where(u => u != null)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/Clients` ที่นี่)*
 
-#### 10. Action: `History(string? email, string? filter = "all", string? search = "")`
-- **View ที่ใช้:** `Views/Trainer/History.cshtml`
-- **Controller Action:**
+#### 9.3 ตัวอย่างโค้ด View (`Views/Trainer/Clients.cshtml`)
+```html
+@model List<PrivateGym.Models.User>
+@using PrivateGym.Models
+@{
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+    ViewData["Title"] = "รายชื่อลูกค้าในการดูแล (Clients)";
+
+    string trainerEmail = ViewBag.Email ?? "alex@privategym.club";
+    string search = ViewBag.Search ?? "";
+    string statusFilter = ViewBag.StatusFilter ?? "all";
+    var trainerBookings = ViewBag.TrainerBookings as List<Booking> ?? new List<Booking>();
+    var workoutLogs = ViewBag.WorkoutLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+
+    int totalClients = ViewBag.TotalClients ?? 0;
+    int avgCompliance = ViewBag.AvgCompliance ?? 100;
+    int quotaAtRisk = ViewBag.QuotaAtRisk ?? 0;
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+}
+
+<style>
+    .cl-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+    .cl-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+        gap: 12px;
+    }
+    .cl-kpi-box {
+```
+
+#### 9.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/Clients` ที่นี่)*
+
+
+### 10. หน้า `History`
+#### 10.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 10.2 Controller Action (`TrainerController.History`)
 ```csharp
 public IActionResult History(string? email, string? filter = "all", string? search = "")
     {
@@ -2010,11 +3107,52 @@ public IActionResult History(string? email, string? filter = "all", string? sear
                 b.Status == "Cancelled" ||
                 b.BookingDate < today ||
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/History` ที่นี่)*
 
-#### 11. Action: `ExportHistoryCsv(string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 10.3 ตัวอย่างโค้ด View (`Views/Trainer/History.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@{
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+    ViewData["Title"] = "ประวัติการทำงานและเซสชันที่ผ่านมา";
+
+    string trainerEmail = ViewBag.Email ?? "alex@privategym.club";
+    string currentFilter = ViewBag.Filter ?? "all";
+    string search = ViewBag.Search ?? "";
+
+    int allCount = ViewBag.AllCount ?? 0;
+    int completedCount = ViewBag.CompletedCount ?? 0;
+    int noShowCount = ViewBag.NoShowCount ?? 0;
+    int cancelledCount = ViewBag.CancelledCount ?? 0;
+
+    decimal ratePerSession = ViewBag.RatePerSession != null ? Convert.ToDecimal(ViewBag.RatePerSession) : 800m;
+    decimal estPayout = ViewBag.EstPayout != null ? Convert.ToDecimal(ViewBag.EstPayout) : 0m;
+    int attendanceRate = ViewBag.AttendanceRate ?? 100;
+    var workoutLogs = ViewBag.WorkoutLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+
+    int tierTarget = 60;
+    int tierPct = Math.Min(100, (int)Math.Round(completedCount * 100.0 / tierTarget));
+}
+
+<style>
+    .hi-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+    .hi-kpi-card {
+        background: #09090b;
+        border: 1px solid #27272a;
+        border-radius: 12px;
+```
+
+#### 10.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/History` ที่นี่)*
+
+
+### 11. หน้า `ExportHistoryCsv`
+#### 11.1 Controller Action (`TrainerController.ExportHistoryCsv(string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult ExportHistoryCsv(string? email)
     {
@@ -2042,11 +3180,13 @@ public IActionResult ExportHistoryCsv(string? email)
 
         byte[] bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/ExportHistoryCsv` ที่นี่)*
 
-#### 12. Action: `Profile(string? email)`
-- **View ที่ใช้:** `Views/Trainer/Profile.cshtml`
-- **Controller Action:**
+
+### 12. หน้า `Profile`
+#### 12.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.Trainer`
+
+#### 12.2 Controller Action (`TrainerController.Profile`)
 ```csharp
 public IActionResult Profile(string? email)
     {
@@ -2074,11 +3214,52 @@ public IActionResult Profile(string? email)
         ViewBag.CompletedSessions = completedSessions;
         ViewBag.TotalClients = totalClients;
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/Profile` ที่นี่)*
 
-#### 13. Action: `UpdateProfile(int trainerId, string? email, string? fullName, string? phone, string? specialty, string? bio, string? credentialsJson)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 12.3 ตัวอย่างโค้ด View (`Views/Trainer/Profile.cshtml`)
+```html
+@model PrivateGym.Models.Trainer
+@{
+    ViewData["Title"] = "โปรไฟล์และความเชี่ยวชาญโค้ช";
+    Layout = "~/Views/Shared/Trainer/_TrainerLayout.cshtml";
+
+    string trainerEmail = Model.User?.Email ?? ViewBag.Email ?? "alex@privategym.club";
+    string trainerName = Model.User?.FullName ?? "Coach PrivateGym";
+    string branchName = Model.User?.HomeBranch?.BranchName ?? "สาขาทองหล่อ";
+    decimal rate = Model.HourlyRate ?? 1500m;
+
+    int completedSessions = ViewBag.CompletedSessions ?? 0;
+    int totalClients = ViewBag.TotalClients ?? 0;
+    int attendanceRate = ViewBag.AttendanceRate ?? 100;
+    string avatarPath = ViewBag.AvatarPath ?? "/images/trainer-alex.jpg";
+    var credentials = ViewBag.Credentials as List<string> ?? new List<string>();
+}
+
+<style>
+    .pf-grid {
+        display: grid;
+        grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .pf-panel {
+        background: #09090b;
+        border: 1px solid #27272a;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .pf-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+```
+
+#### 12.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Trainer/Profile` ที่นี่)*
+
+
+### 13. หน้า `UpdateProfile`
+#### 13.1 Controller Action (`TrainerController.UpdateProfile(int trainerId, string? email, string? fullName, string? phone, string? specialty, string? bio, string? credentialsJson)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult UpdateProfile(int trainerId, string? email, string? fullName, string? phone, string? specialty, string? bio, string? credentialsJson)
     {
@@ -2106,14 +3287,16 @@ public IActionResult UpdateProfile(int trainerId, string? email, string? fullNam
             if (!string.IsNullOrWhiteSpace(credentialsJson))
             {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Trainer/UpdateProfile` ที่นี่)*
+
 
 
 ### Accountant Portal (`AccountantController`)
 
-#### 1. Action: `Index(string? email)`
-- **View ที่ใช้:** `Views/Accountant/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Payment>`
+
+#### 1.2 Controller Action (`AccountantController.Index`)
 ```csharp
 public IActionResult Index(string? email)
     {
@@ -2141,11 +3324,55 @@ public IActionResult Index(string? email)
 
         decimal pendingAmount = pendingPayments.Sum(p => p.Amount);
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/Index` ที่นี่)*
 
-#### 2. Action: `Payments(string? email, string? status = "all", string? method = "all", string? search = "")`
-- **View ที่ใช้:** `Views/Accountant/Payments.cshtml`
-- **Controller Action:**
+#### 1.3 ตัวอย่างโค้ด View (`Views/Accountant/Index.cshtml`)
+```html
+@model List<PrivateGym.Models.Payment>
+
+@{
+    ViewData["Title"] = "ภาพรวมรายรับและการเงิน";
+    Layout = "~/Views/Shared/Accountant/_AccountantLayout.cshtml";
+
+    decimal totalRevenue = ViewBag.TotalRevenue is decimal tr ? tr : 0m;
+    decimal thisMonthRevenue = ViewBag.ThisMonthRevenue is decimal tm ? tm : 0m;
+    decimal pendingAmount = ViewBag.PendingAmount is decimal pa ? pa : 0m;
+    int pendingCount = ViewBag.PendingCount is int pc ? pc : 0;
+    int successCount = ViewBag.SuccessCount is int sc ? sc : 0;
+    int activeSubCount = ViewBag.ActiveSubCount is int asc ? asc : 0;
+
+    decimal promptPayTotal = ViewBag.PromptPayTotal is decimal pp ? pp : 0m;
+    decimal creditCardTotal = ViewBag.CreditCardTotal is decimal cc ? cc : 0m;
+    decimal bankTransferTotal = ViewBag.BankTransferTotal is decimal bt ? bt : 0m;
+
+    decimal safeTotal = totalRevenue > 0 ? totalRevenue : 1m;
+    int ppPct = (int)Math.Round(promptPayTotal * 100m / safeTotal);
+    int ccPct = (int)Math.Round(creditCardTotal * 100m / safeTotal);
+    int btPct = (int)Math.Round(bankTransferTotal * 100m / safeTotal);
+
+    var recentPayments = Model ?? new List<PrivateGym.Models.Payment>();
+
+    string FormatMethod(string? m) => m switch
+    {
+        "CreditCard" => "บัตรเครดิต/เดบิต",
+        "BankTransfer" => "โอนผ่านธนาคาร",
+        _ => "QR PromptPay"
+    };
+}
+
+<style>
+    .acc-kpi-grid {
+        display: grid;
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Accountant/Index` ที่นี่)*
+
+
+### 2. หน้า `Payments`
+#### 2.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Payment>`
+
+#### 2.2 Controller Action (`AccountantController.Payments`)
 ```csharp
 public IActionResult Payments(string? email, string? status = "all", string? method = "all", string? search = "")
     {
@@ -2173,11 +3400,52 @@ public IActionResult Payments(string? email, string? status = "all", string? met
             .OrderByDescending(p => p.PaymentDate)
             .ThenByDescending(p => p.PaymentId)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/Payments` ที่นี่)*
 
-#### 3. Action: `ApprovePayment(int paymentId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 2.3 ตัวอย่างโค้ด View (`Views/Accountant/Payments.cshtml`)
+```html
+@model List<PrivateGym.Models.Payment>
+
+@{
+    ViewData["Title"] = "ตรวจรับชำระเงิน";
+    Layout = "~/Views/Shared/Accountant/_AccountantLayout.cshtml";
+
+    var list = Model ?? new List<PrivateGym.Models.Payment>();
+    string filterStatus = ViewBag.FilterStatus as string ?? "all";
+    string filterMethod = ViewBag.FilterMethod as string ?? "all";
+    string search = ViewBag.Search as string ?? "";
+
+    int allCount = ViewBag.AllCount is int ac ? ac : 0;
+    int pendingCount = ViewBag.PendingCount is int pc ? pc : 0;
+    int successCount = ViewBag.SuccessCount is int sc ? sc : 0;
+    int failedCount = ViewBag.FailedCount is int fc ? fc : 0;
+
+    string FormatMethod(string? m) => m switch
+    {
+        "CreditCard" => "บัตรเครดิต/เดบิต",
+        "BankTransfer" => "โอนผ่านธนาคาร",
+        _ => "QR PromptPay"
+    };
+}
+
+<main class="cd-content">
+    <div class="cd-page-header" style="margin-bottom: 16px;">
+        <div>
+            <h1 class="cd-page-title">ตรวจสอบและอนุมัติรายการชำระเงิน</h1>
+            <p class="cd-page-subtext">
+                ตรวจสอบหลักฐานการชำระเงินจากสมาชิก, อนุมัติบิลค้างชำระรอบถัดไป และจัดการสถานะรายการโอน
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+```
+
+#### 2.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Accountant/Payments` ที่นี่)*
+
+
+### 3. หน้า `ApprovePayment`
+#### 3.1 Controller Action (`AccountantController.ApprovePayment(int paymentId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult ApprovePayment(int paymentId, string? email)
@@ -2205,11 +3473,10 @@ public IActionResult Payments(string? email, string? status = "all", string? met
         {
             payment.SlipReference = $"INV-{DateTime.Now:yyyyMMdd}-ACC{payment.PaymentId:D4}";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/ApprovePayment` ที่นี่)*
 
-#### 4. Action: `RejectPayment(int paymentId, string? email)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 4. หน้า `RejectPayment`
+#### 4.1 Controller Action (`AccountantController.RejectPayment(int paymentId, string? email)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult RejectPayment(int paymentId, string? email)
@@ -2237,11 +3504,13 @@ public IActionResult Payments(string? email, string? status = "all", string? met
         {
             _db.MemberSubscriptions.Remove(scheduledSub);
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/RejectPayment` ที่นี่)*
 
-#### 5. Action: `TaxInvoices(string? email, string? search = "", string? taxOnly = "all")`
-- **View ที่ใช้:** `Views/Accountant/TaxInvoices.cshtml`
-- **Controller Action:**
+
+### 5. หน้า `TaxInvoices`
+#### 5.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Payment>`
+
+#### 5.2 Controller Action (`AccountantController.TaxInvoices`)
 ```csharp
 public IActionResult TaxInvoices(string? email, string? search = "", string? taxOnly = "all")
     {
@@ -2269,11 +3538,55 @@ public IActionResult TaxInvoices(string? email, string? search = "", string? tax
             paidList = paidList.Where(p =>
                 (p.User?.FullName?.ToLower().Contains(q) ?? false) ||
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/TaxInvoices` ที่นี่)*
 
-#### 6. Action: `Subscriptions(string? email, string? filter = "all")`
-- **View ที่ใช้:** `Views/Accountant/Subscriptions.cshtml`
-- **Controller Action:**
+#### 5.3 ตัวอย่างโค้ด View (`Views/Accountant/TaxInvoices.cshtml`)
+```html
+@model List<PrivateGym.Models.Payment>
+
+@{
+    ViewData["Title"] = "ใบเสร็จและใบกำกับภาษี";
+    Layout = "~/Views/Shared/Accountant/_AccountantLayout.cshtml";
+
+    var list = Model ?? new List<PrivateGym.Models.Payment>();
+    string search = ViewBag.Search as string ?? "";
+    string taxOnly = ViewBag.TaxOnly as string ?? "all";
+
+    string FormatMethod(string? m) => m switch
+    {
+        "CreditCard" => "บัตรเครดิต/เดบิต",
+        "BankTransfer" => "โอนผ่านธนาคาร",
+        _ => "QR PromptPay"
+    };
+}
+
+<style>
+    .inv-modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(4px);
+        z-index: 10050;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .inv-modal-backdrop.show {
+        display: flex;
+    }
+
+```
+
+#### 5.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Accountant/TaxInvoices` ที่นี่)*
+
+
+### 6. หน้า `Subscriptions`
+#### 6.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.MemberSubscription>`
+
+#### 6.2 Controller Action (`AccountantController.Subscriptions`)
 ```csharp
 public IActionResult Subscriptions(string? email, string? filter = "all")
     {
@@ -2301,14 +3614,58 @@ public IActionResult Subscriptions(string? email, string? filter = "all")
             "expiring" => expiringList,
             "expired" => expiredList,
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Accountant/Subscriptions` ที่นี่)*
+
+#### 6.3 ตัวอย่างโค้ด View (`Views/Accountant/Subscriptions.cshtml`)
+```html
+@model List<PrivateGym.Models.MemberSubscription>
+
+@{
+    ViewData["Title"] = "รอบบิลสมาชิก";
+    Layout = "~/Views/Shared/Accountant/_AccountantLayout.cshtml";
+
+    var list = Model ?? new List<PrivateGym.Models.MemberSubscription>();
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    string filter = (ViewBag.Filter as string ?? "all").ToLower();
+
+    int allCount = ViewBag.AllCount is int ac ? ac : 0;
+    int activeCount = ViewBag.ActiveCount is int actc ? actc : 0;
+    int scheduledCount = ViewBag.ScheduledCount is int sc ? sc : 0;
+    int expiringCount = ViewBag.ExpiringCount is int exc ? exc : 0;
+    int expiredCount = ViewBag.ExpiredCount is int expc ? expc : 0;
+}
+
+<main class="cd-content">
+    <div class="cd-page-header" style="margin-bottom: 16px;">
+        <div>
+            <h1 class="cd-page-title">ติดตามสัญญาสมาชิกและรอบบิล</h1>
+            <p class="cd-page-subtext">
+                ตรวจสอบวันเริ่มต้น-สิ้นสุดรอบบิลของสมาชิก, รายการรอต่ออายุรอบถัดไป และโควต้าคงเหลือในแต่ละสัญญา
+            </p>
+        </div>
+    </div>
+
+    <div class="acc-filter-bar">
+        <div class="acc-chips">
+            <a asp-controller="Accountant" asp-action="Subscriptions" asp-route-email="@ViewBag.Email" asp-route-filter="all"
+               class="acc-chip @(filter == "all" ? "active" : "")">ทั้งหมด (@allCount)</a>
+            <a asp-controller="Accountant" asp-action="Subscriptions" asp-route-email="@ViewBag.Email" asp-route-filter="active"
+               class="acc-chip @(filter == "active" ? "active" : "")">ใช้งานอยู่ (@activeCount)</a>
+            <a asp-controller="Accountant" asp-action="Subscriptions" asp-route-email="@ViewBag.Email" asp-route-filter="scheduled"
+               class="acc-chip @(filter == "scheduled" ? "active" : "")">รอรอบบิลถัดไป (@scheduledCount)</a>
+```
+
+#### 6.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Accountant/Subscriptions` ที่นี่)*
+
 
 
 ### Admin Portal (`AdminController`)
 
-#### 1. Action: `Index(string? search, string? status, string? pkg)`
-- **View ที่ใช้:** `Views/Admin/Index.cshtml`
-- **Controller Action:**
+### 1. หน้า `Index`
+#### 1.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.ViewModels.AdminDashboardViewModel`
+
+#### 1.2 Controller Action (`AdminController.Index`)
 ```csharp
 public IActionResult Index(string? search, string? status, string? pkg)
     {
@@ -2336,11 +3693,55 @@ public IActionResult Index(string? search, string? status, string? pkg)
 
         model.Members = model.Members
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Index` ที่นี่)*
 
-#### 2. Action: `UserList(string? search, string? status, string? pkg, string? tab = "all", int page = 1, int pageSize = 10)`
-- **View ที่ใช้:** `Views/Admin/UserList.cshtml`
-- **Controller Action:**
+#### 1.3 ตัวอย่างโค้ด View (`Views/Admin/Index.cshtml`)
+```html
+@model PrivateGym.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "แดชบอร์ดบริหารและจัดการระบบ";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-3 px-4">
+
+    <!-- 1. Header Section -->
+    <div class="adm-header-wrap">
+        <div class="adm-title-block">
+            <h1>
+                <span style="color: var(--adm-red);">&#x25A0;</span> แดชบอร์ดบริหารและจัดการระบบ
+                <span style="font-size: 13px; font-weight: 400; color: var(--adm-text-dim);">(Executive & Member Management)</span>
+            </h1>
+            <p class="adm-subtitle">
+                ข้อมูลภาพรวมธุรกิจ สมาชิก และการปฏิบัติการประจำวันที่ @DateTime.Now.ToString("dd เม.ย. yyyy") &bull; สถานะโหนดศูนย์กรุงเทพฯ (Thonglor HQ)
+            </p>
+        </div>
+
+        <div class="adm-header-actions">
+            <a asp-controller="Admin" asp-action="ExportDashboardCsv" class="adm-btn-ghost">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                ส่งออกรายงาน CSV
+            </a>
+            <a asp-controller="Admin" asp-action="AddUser" class="adm-btn-red">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                + เพิ่มสมาชิกใหม่ (Add Member)
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+```
+
+#### 1.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Index` ที่นี่)*
+
+
+### 2. หน้า `UserList`
+#### 2.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.ViewModels.AdminDashboardViewModel`
+
+#### 2.2 Controller Action (`AdminController.UserList`)
 ```csharp
 public IActionResult UserList(string? search, string? status, string? pkg, string? tab = "all", int page = 1, int pageSize = 10)
     {
@@ -2368,11 +3769,52 @@ public IActionResult UserList(string? search, string? status, string? pkg, strin
         ViewBag.FilteredCount = filteredCount;
         ViewBag.AllPackages = _db.Packages.OrderBy(p => p.Price).ToList();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/UserList` ที่นี่)*
 
-#### 3. Action: `Members(string? search, string? status, string? pkg, string? tab = "all")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 2.3 ตัวอย่างโค้ด View (`Views/Admin/UserList.cshtml`)
+```html
+@model PrivateGym.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "จัดการสมาชิกทั้งหมด";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    string activeTab = ViewBag.ActiveTab ?? "all";
+    string currentSearch = ViewBag.Search ?? "";
+    string currentStatus = ViewBag.Status ?? "all";
+    string currentPkg = ViewBag.Pkg ?? "all";
+}
+
+<div class="container-fluid py-3 px-4">
+
+    <!-- Flash message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 bg-success bg-opacity-25 text-white mb-3 d-flex align-items-center justify-content-between" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>@TempData["SuccessMessage"]</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 bg-danger bg-opacity-25 text-white mb-3 d-flex align-items-center justify-content-between" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <span>@TempData["ErrorMessage"]</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- 1. Header Section -->
+```
+
+#### 2.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/UserList` ที่นี่)*
+
+
+### 3. หน้า `Members`
+#### 3.1 Controller Action (`AdminController.Members(string? search, string? status, string? pkg, string? tab = "all")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult Members(string? search, string? status, string? pkg, string? tab = "all")
     {
@@ -2400,16 +3842,15 @@ public IActionResult Members(string? search, string? status, string? pkg, string
         foreach (var u in dbUsers)
         {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Members` ที่นี่)*
 
-#### 4. Action: `RenewMemberSubscription(int userId,
+
+### 4. หน้า `RenewMemberSubscription`
+#### 4.1 Controller Action (`AdminController.RenewMemberSubscription(int userId,
         int packageId = 0,
         string paymentMethod = "Cash",
         string paymentMode = "instant",
         string? slipRef = "",
-        string? returnAction = "UserList")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+        string? returnAction = "UserList")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult RenewMemberSubscription(
         int userId,
@@ -2437,11 +3878,10 @@ public IActionResult RenewMemberSubscription(
         }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/RenewMemberSubscription` ที่นี่)*
 
-#### 5. Action: `AdjustMemberQuota(int userId, int addPods, int addPt, int addInBody, string reason)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 5. หน้า `AdjustMemberQuota`
+#### 5.1 Controller Action (`AdminController.AdjustMemberQuota(int userId, int addPods, int addPt, int addInBody, string reason)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AdjustMemberQuota(int userId, int addPods, int addPt, int addInBody, string reason)
     {
@@ -2469,11 +3909,10 @@ public IActionResult AdjustMemberQuota(int userId, int addPods, int addPt, int a
         {
             TempData["ErrorMessage"] = "สมาชิกยังไม่มีแพ็กเกจในระบบ ไม่สามารถปรับแก้โควต้าได้";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AdjustMemberQuota` ที่นี่)*
 
-#### 6. Action: `ExportDashboardCsv()`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 6. หน้า `ExportDashboardCsv`
+#### 6.1 Controller Action (`AdminController.ExportDashboardCsv()`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpGet]
     public IActionResult ExportDashboardCsv()
@@ -2501,11 +3940,13 @@ public IActionResult AdjustMemberQuota(int userId, int addPods, int addPt, int a
 
     // ================================================================
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ExportDashboardCsv` ที่นี่)*
 
-#### 7. Action: `AddUser()`
-- **View ที่ใช้:** `Views/Admin/AddUser.cshtml`
-- **Controller Action:**
+
+### 7. หน้า `AddUser`
+#### 7.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 7.2 Controller Action (`AdminController.AddUser`)
 ```csharp
 public IActionResult AddUser()
     {
@@ -2533,14 +3974,55 @@ public IActionResult AddUser()
         }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AddUser` ที่นี่)*
 
-#### 8. Action: `AddUser(string firstName, string lastName, string email,
-                                 string phone, string role, string password,
-                                 int? homeBranchId, string? gender, decimal? height,
-                                 decimal? weight, string? experienceLevel, string? fitnessGoal)`
-- **View ที่ใช้:** `Views/Admin/AddUser.cshtml`
-- **Controller Action:**
+#### 7.3 ตัวอย่างโค้ด View (`Views/Admin/AddUser.cshtml`)
+```html
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "เพิ่มผู้ใช้งาน";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">เพิ่มผู้ใช้งานใหม่ (Add User)</h1>
+            <p class="adm-page-sub">สร้างบัญชีผู้ใช้ใหม่และบันทึกลงในฐานข้อมูล MySQL</p>
+        </div>
+        <a asp-controller="Admin" asp-action="UserList" class="st-btn-outline">
+            &larr; กลับรายการผู้ใช้
+        </a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 bg-danger bg-opacity-25 text-white mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <span>@ViewBag.Error</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="st-table-card" style="padding: 24px;">
+
+                <form asp-controller="Admin" asp-action="AddUser" method="post">
+```
+
+#### 7.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/AddUser` ที่นี่)*
+
+
+### 8. หน้า `AddUser`
+#### 8.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 8.2 Controller Action (`AdminController.AddUser`)
 ```csharp
 [HttpPost]
     public IActionResult AddUser(string firstName, string lastName, string email,
@@ -2568,11 +4050,55 @@ public IActionResult AddUser()
         }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AddUser` ที่นี่)*
 
-#### 9. Action: `EditUser(int id)`
-- **View ที่ใช้:** `Views/Admin/EditUser.cshtml`
-- **Controller Action:**
+#### 8.3 ตัวอย่างโค้ด View (`Views/Admin/AddUser.cshtml`)
+```html
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "เพิ่มผู้ใช้งาน";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">เพิ่มผู้ใช้งานใหม่ (Add User)</h1>
+            <p class="adm-page-sub">สร้างบัญชีผู้ใช้ใหม่และบันทึกลงในฐานข้อมูล MySQL</p>
+        </div>
+        <a asp-controller="Admin" asp-action="UserList" class="st-btn-outline">
+            &larr; กลับรายการผู้ใช้
+        </a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(ViewBag.Error))
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 bg-danger bg-opacity-25 text-white mb-4" role="alert">
+            <div class="d-flex align-items-center gap-2">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <span>@ViewBag.Error</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="st-table-card" style="padding: 24px;">
+
+                <form asp-controller="Admin" asp-action="AddUser" method="post">
+```
+
+#### 8.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/AddUser` ที่นี่)*
+
+
+### 9. หน้า `EditUser`
+#### 9.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 9.2 Controller Action (`AdminController.EditUser`)
 ```csharp
 public IActionResult EditUser(int id)
     {
@@ -2600,15 +4126,55 @@ public IActionResult EditUser(int id)
                                   decimal? weight, string? experienceLevel, string? fitnessGoal,
                                   string? taxId, string? billingAddress)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/EditUser` ที่นี่)*
 
-#### 10. Action: `EditUser(int userId, string fullName, string email,
-                                  string phone, string? role, string? password,
-                                  int? homeBranchId, string? gender, decimal? height,
-                                  decimal? weight, string? experienceLevel, string? fitnessGoal,
-                                  string? taxId, string? billingAddress)`
-- **View ที่ใช้:** `Views/Admin/EditUser.cshtml`
-- **Controller Action:**
+#### 9.3 ตัวอย่างโค้ด View (`Views/Admin/EditUser.cshtml`)
+```html
+@using PrivateGym.Models
+@model PrivateGym.Models.User
+@{
+    ViewData["Title"] = "แก้ไขข้อมูลสมาชิก";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+    char initialChar = !string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault() : 'U';
+}
+
+<style>
+    .ep-label {
+        font-size: 12px !important;
+        font-weight: 500;
+        color: #a1a1aa !important;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .ep-input {
+        min-height: 38px;
+        background: #09090b !important;
+        border: 1px solid #27272a !important;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+        color: #fafafa !important;
+        font-size: 13px !important;
+    }
+    .ep-input:focus {
+        border-color: #e50914 !important;
+        box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.16) !important;
+        outline: none;
+    }
+    .ep-input-readonly {
+        min-height: 38px;
+        background: #111114 !important;
+```
+
+#### 9.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/EditUser` ที่นี่)*
+
+
+### 10. หน้า `EditUser`
+#### 10.1 ViewModel / Model ที่ใช้
+- `@model PrivateGym.Models.User`
+
+#### 10.2 Controller Action (`AdminController.EditUser`)
 ```csharp
 [HttpPost]
     public IActionResult EditUser(int userId, string fullName, string email,
@@ -2636,11 +4202,52 @@ public IActionResult EditUser(int id)
 
         string trimmedEmail = email.Trim();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/EditUser` ที่นี่)*
 
-#### 11. Action: `ToggleUserStatus(int id, string? returnAction = "UserList")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 10.3 ตัวอย่างโค้ด View (`Views/Admin/EditUser.cshtml`)
+```html
+@using PrivateGym.Models
+@model PrivateGym.Models.User
+@{
+    ViewData["Title"] = "แก้ไขข้อมูลสมาชิก";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var roles = ViewBag.Roles as List<Role> ?? new List<Role>();
+    char initialChar = !string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName.TrimStart("คุณ".ToCharArray()).Trim().FirstOrDefault() : 'U';
+}
+
+<style>
+    .ep-label {
+        font-size: 12px !important;
+        font-weight: 500;
+        color: #a1a1aa !important;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .ep-input {
+        min-height: 38px;
+        background: #09090b !important;
+        border: 1px solid #27272a !important;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+        color: #fafafa !important;
+        font-size: 13px !important;
+    }
+    .ep-input:focus {
+        border-color: #e50914 !important;
+        box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.16) !important;
+        outline: none;
+    }
+    .ep-input-readonly {
+        min-height: 38px;
+        background: #111114 !important;
+```
+
+#### 10.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/EditUser` ที่นี่)*
+
+
+### 11. หน้า `ToggleUserStatus`
+#### 11.1 Controller Action (`AdminController.ToggleUserStatus(int id, string? returnAction = "UserList")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult ToggleUserStatus(int id, string? returnAction = "UserList")
@@ -2668,11 +4275,10 @@ public IActionResult EditUser(int id)
     {
         var user = _db.Users
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ToggleUserStatus` ที่นี่)*
 
-#### 12. Action: `DeleteUser(int id, string? returnAction = "UserList")`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 12. หน้า `DeleteUser`
+#### 12.1 Controller Action (`AdminController.DeleteUser(int id, string? returnAction = "UserList")`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult DeleteUser(int id, string? returnAction = "UserList")
@@ -2700,11 +4306,10 @@ public IActionResult EditUser(int id)
             TempData["SuccessMessage"] = $"ลบข้อมูลผู้ใช้งาน #{id} ({userName}) ออกจากระบบสำเร็จเรียบร้อยแล้ว";
         }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/DeleteUser` ที่นี่)*
 
-#### 13. Action: `GetUserDetails(int id)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 13. หน้า `GetUserDetails`
+#### 13.1 Controller Action (`AdminController.GetUserDetails(int id)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpGet]
     public IActionResult GetUserDetails(int id)
@@ -2732,11 +4337,13 @@ public IActionResult EditUser(int id)
             packageName = activeSub?.Package?.PackageName ?? "-",
             remainingPods = activeSub?.RemainingPods ?? 0,
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/GetUserDetails` ที่นี่)*
 
-#### 14. Action: `Staff(string? search = "")`
-- **View ที่ใช้:** `Views/Admin/Staff.cshtml`
-- **Controller Action:**
+
+### 14. หน้า `Staff`
+#### 14.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.User>`
+
+#### 14.2 Controller Action (`AdminController.Staff`)
 ```csharp
 public IActionResult Staff(string? search = "")
     {
@@ -2764,11 +4371,52 @@ public IActionResult Staff(string? search = "")
         var handoverLogs = new List<Dictionary<string, string>>();
         try
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Staff` ที่นี่)*
 
-#### 15. Action: `AddStaff(string fullName, string email, string phone, int branchId, string password)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 14.3 ตัวอย่างโค้ด View (`Views/Admin/Staff.cshtml`)
+```html
+@model List<PrivateGym.Models.User>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "จัดการบุคลากรและเจ้าหน้าที่ (Staff Management)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var staffList = Model ?? new List<User>();
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var handoverLogs = ViewBag.HandoverLogs as List<Dictionary<string, string>> ?? new List<Dictionary<string, string>>();
+    string search = ViewBag.Search ?? "";
+    int activeStaffCount = staffList.Count(u => u.Status != "Inactive" && u.Status != "Suspended");
+    int maintPods = ViewBag.MaintPodsCount ?? 0;
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">จัดการบุคลากรและเจ้าหน้าที่ (Staff Management)</h1>
+            <p class="adm-page-sub">รายชื่อพนักงานประจำเคาน์เตอร์สาขา และบันทึกส่งเวรจริงที่เชื่อมกับหน้า Staff</p>
+        </div>
+        <button type="button" class="st-btn-primary" data-bs-toggle="modal" data-bs-target="#addStaffModal">+ เพิ่มพนักงานใหม่ (Add Staff)</button>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+```
+
+#### 14.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Staff` ที่นี่)*
+
+
+### 15. หน้า `AddStaff`
+#### 15.1 Controller Action (`AdminController.AddStaff(string fullName, string email, string phone, int branchId, string password)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AddStaff(string fullName, string email, string phone, int branchId, string password)
     {
@@ -2796,11 +4444,13 @@ public IActionResult AddStaff(string fullName, string email, string phone, int b
         return RedirectToAction("Staff");
     }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AddStaff` ที่นี่)*
 
-#### 16. Action: `Trainers(string? search = "")`
-- **View ที่ใช้:** `Views/Admin/Trainers.cshtml`
-- **Controller Action:**
+
+### 16. หน้า `Trainers`
+#### 16.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Trainer>`
+
+#### 16.2 Controller Action (`AdminController.Trainers`)
 ```csharp
 public IActionResult Trainers(string? search = "")
     {
@@ -2828,11 +4478,52 @@ public IActionResult Trainers(string? search = "")
         return View(trainers);
     }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Trainers` ที่นี่)*
 
-#### 17. Action: `AddTrainer(string fullName, string email, string phone, int branchId, string specialty, decimal hourlyRate, string password)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 16.3 ตัวอย่างโค้ด View (`Views/Admin/Trainers.cshtml`)
+```html
+@model List<PrivateGym.Models.Trainer>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "บริหารจัดการเทรนเนอร์และโค้ช (Trainers & Coaches)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var trainers = Model ?? new List<Trainer>();
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    string search = ViewBag.Search ?? "";
+
+    int totalCompletedSessions = trainers.Sum(t => t.Bookings?.Count(b => b.Status == "Completed") ?? 0);
+    int totalActiveBookings = trainers.Sum(t => t.Bookings?.Count(b => b.Status == "Confirmed") ?? 0);
+    decimal totalEstimatedPayout = trainers.Sum(t => (t.Bookings?.Count(b => b.Status == "Completed") ?? 0) * (t.HourlyRate ?? 1500m));
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">บริหารจัดการเทรนเนอร์และโค้ช (Trainers &amp; Coaches)</h1>
+            <p class="adm-page-sub">ทำเนียบโค้ช ตรวจสอบจำนวนเซสชันที่สอนสำเร็จ และปรับเรทค่าสอนจริง (ซิงค์กับหน้า Trainer ทันที)</p>
+        </div>
+        <button type="button" class="st-btn-primary" data-bs-toggle="modal" data-bs-target="#addTrainerModal">+ ลงทะเบียนโค้ชใหม่ (Add Coach)</button>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["ErrorMessage"]
+        </div>
+```
+
+#### 16.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Trainers` ที่นี่)*
+
+
+### 17. หน้า `AddTrainer`
+#### 17.1 Controller Action (`AdminController.AddTrainer(string fullName, string email, string phone, int branchId, string specialty, decimal hourlyRate, string password)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AddTrainer(string fullName, string email, string phone, int branchId, string specialty, decimal hourlyRate, string password)
     {
@@ -2860,11 +4551,10 @@ public IActionResult AddTrainer(string fullName, string email, string phone, int
         _db.Trainers.Add(new Trainer
         {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AddTrainer` ที่นี่)*
 
-#### 18. Action: `UpdateTrainerRate(int trainerId, decimal hourlyRate, string? specialty)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 18. หน้า `UpdateTrainerRate`
+#### 18.1 Controller Action (`AdminController.UpdateTrainerRate(int trainerId, decimal hourlyRate, string? specialty)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult UpdateTrainerRate(int trainerId, decimal hourlyRate, string? specialty)
     {
@@ -2892,11 +4582,13 @@ public IActionResult UpdateTrainerRate(int trainerId, decimal hourlyRate, string
 
         var packages = _db.Packages.OrderBy(p => p.Price).ToList();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/UpdateTrainerRate` ที่นี่)*
 
-#### 19. Action: `Packages()`
-- **View ที่ใช้:** `Views/Admin/Packages.cshtml`
-- **Controller Action:**
+
+### 19. หน้า `Packages`
+#### 19.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 19.2 Controller Action (`AdminController.Packages`)
 ```csharp
 public IActionResult Packages()
     {
@@ -2924,11 +4616,52 @@ public IActionResult Packages()
     {
         if (!string.IsNullOrWhiteSpace(packageName))
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Packages` ที่นี่)*
 
-#### 20. Action: `CreatePackage(string packageName, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota, bool isVip = false)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 19.3 ตัวอย่างโค้ด View (`Views/Admin/Packages.cshtml`)
+```html
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "จัดการแพ็กเกจและสิทธิ์สมาชิก (Packages & Pods)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var packages = ViewBag.Packages as List<Package> ?? new List<Package>();
+    var pods = ViewBag.Pods as List<Pod> ?? new List<Pod>();
+    var subCounts = ViewBag.SubCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    int totalActiveSubs = ViewBag.TotalActiveSubs ?? 0;
+    decimal totalRev = ViewBag.TotalRevenue is decimal tr ? tr : 0m;
+    int availPods = pods.Count(p => p.Status == "Available");
+}
+
+<style>
+    .pkg-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .pkg-card {
+        background: #09090b;
+        border: 1px solid #27272a;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .pkg-card.vip {
+        border-color: rgba(229, 9, 20, 0.55);
+        background: linear-gradient(180deg, rgba(229, 9, 20, 0.08) 0%, #09090b 100%);
+    }
+</style>
+
+```
+
+#### 19.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Packages` ที่นี่)*
+
+
+### 20. หน้า `CreatePackage`
+#### 20.1 Controller Action (`AdminController.CreatePackage(string packageName, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota, bool isVip = false)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult CreatePackage(string packageName, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota, bool isVip = false)
     {
@@ -2956,11 +4689,10 @@ public IActionResult CreatePackage(string packageName, decimal price, int durati
         var pkg = _db.Packages.FirstOrDefault(p => p.PackageId == packageId);
         if (pkg != null)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/CreatePackage` ที่นี่)*
 
-#### 21. Action: `UpdatePackage(int packageId, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 21. หน้า `UpdatePackage`
+#### 21.1 Controller Action (`AdminController.UpdatePackage(int packageId, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult UpdatePackage(int packageId, decimal price, int durationDays, int podQuota, int ptQuota, int inBodyQuota)
@@ -2988,11 +4720,10 @@ public IActionResult CreatePackage(string packageName, decimal price, int durati
             pod.Status = pod.Status == "Available" ? "Maintenance" : "Available";
             _db.SaveChanges();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/UpdatePackage` ที่นี่)*
 
-#### 22. Action: `TogglePodStatus(int podId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 22. หน้า `TogglePodStatus`
+#### 22.1 Controller Action (`AdminController.TogglePodStatus(int podId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpPost]
     public IActionResult TogglePodStatus(int podId)
@@ -3020,11 +4751,13 @@ public IActionResult CreatePackage(string packageName, decimal price, int durati
             .Include(b => b.Pod).ThenInclude(p => p!.Branch)
             .Include(b => b.Trainer).ThenInclude(t => t!.User)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/TogglePodStatus` ที่นี่)*
 
-#### 23. Action: `Bookings(string? status = "all", string? search = "")`
-- **View ที่ใช้:** `Views/Admin/Bookings.cshtml`
-- **Controller Action:**
+
+### 23. หน้า `Bookings`
+#### 23.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 23.2 Controller Action (`AdminController.Bookings`)
 ```csharp
 public IActionResult Bookings(string? status = "all", string? search = "")
     {
@@ -3052,11 +4785,52 @@ public IActionResult Bookings(string? status = "all", string? search = "")
             filtered = filtered.Where(b => b.Status == status);
         }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Bookings` ที่นี่)*
 
-#### 24. Action: `CancelBookingAdmin(int bookingId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 23.3 ตัวอย่างโค้ด View (`Views/Admin/Bookings.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "จัดการและตรวจสอบรายการจองทั้งหมด (Bookings Management)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var list = Model ?? new List<Booking>();
+    var pods = ViewBag.Pods as List<Pod> ?? new List<Pod>();
+    var activeCheckIns = ViewBag.ActiveCheckIns as List<CheckIn> ?? new List<CheckIn>();
+    string status = ViewBag.FilterStatus as string ?? "all";
+    string search = ViewBag.Search as string ?? "";
+
+    int totalCount = ViewBag.TotalCount ?? list.Count;
+    int confirmedCount = ViewBag.ConfirmedCount ?? 0;
+    int completedCount = ViewBag.CompletedCount ?? 0;
+    int cancelledCount = ViewBag.CancelledCount ?? 0;
+
+    var firstBooking = list.FirstOrDefault();
+}
+
+<style>
+    .bk-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 18px;
+        align-items: start;
+    }
+    .bk-row {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .bk-row.is-selected td {
+        background: rgba(229, 9, 20, 0.08) !important;
+    }
+    .bk-inspector {
+```
+
+#### 23.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Bookings` ที่นี่)*
+
+
+### 24. หน้า `CancelBookingAdmin`
+#### 24.1 Controller Action (`AdminController.CancelBookingAdmin(int bookingId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult CancelBookingAdmin(int bookingId)
     {
@@ -3084,11 +4858,10 @@ public IActionResult CancelBookingAdmin(int bookingId)
                 sub.RemainingPods += 1;
                 if (booking.TrainerId.HasValue)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/CancelBookingAdmin` ที่นี่)*
 
-#### 25. Action: `CompleteBookingAdmin(int bookingId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 25. หน้า `CompleteBookingAdmin`
+#### 25.1 Controller Action (`AdminController.CompleteBookingAdmin(int bookingId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult CompleteBookingAdmin(int bookingId)
     {
@@ -3116,11 +4889,13 @@ public IActionResult CompleteBookingAdmin(int bookingId)
                 {
                     ci.CheckOutTime = DateTime.Now;
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/CompleteBookingAdmin` ที่นี่)*
 
-#### 26. Action: `Schedule(string? weekStart = null, string? date = null, string viewMode = "weekly", int branchId = 0, int trainerId = -1)`
-- **View ที่ใช้:** `Views/Admin/Schedule.cshtml`
-- **Controller Action:**
+
+### 26. หน้า `Schedule`
+#### 26.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Booking>`
+
+#### 26.2 Controller Action (`AdminController.Schedule`)
 ```csharp
 public IActionResult Schedule(string? weekStart = null, string? date = null, string viewMode = "weekly", int branchId = 0, int trainerId = -1)
     {
@@ -3148,11 +4923,52 @@ public IActionResult Schedule(string? weekStart = null, string? date = null, str
             .Include(b => b.Trainer)
                 .ThenInclude(t => t!.User)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Schedule` ที่นี่)*
 
-#### 27. Action: `Promotions()`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 26.3 ตัวอย่างโค้ด View (`Views/Admin/Schedule.cshtml`)
+```html
+@model List<PrivateGym.Models.Booking>
+@using PrivateGym.Models
+@{
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+    ViewData["Title"] = "ตารางเวลา (Master Schedule)";
+
+    string viewMode = ViewBag.ViewMode as string ?? "weekly";
+    var selectedDate = ViewBag.SelectedDate is DateOnly sd ? sd : DateOnly.FromDateTime(DateTime.Today);
+    string prevDay = selectedDate.AddDays(-1).ToString("yyyy-MM-dd");
+    string nextDay = selectedDate.AddDays(1).ToString("yyyy-MM-dd");
+
+    var monday = (DateOnly)(ViewBag.Monday ?? DateOnly.FromDateTime(DateTime.Today));
+    var sunday = (DateOnly)(ViewBag.Sunday ?? monday.AddDays(6));
+    string prevWeek = ViewBag.PrevWeek ?? monday.AddDays(-7).ToString("yyyy-MM-dd");
+    string nextWeek = ViewBag.NextWeek ?? monday.AddDays(7).ToString("yyyy-MM-dd");
+
+    int selectedBranchId = ViewBag.SelectedBranchId is int sb ? sb : 0;
+    int selectedTrainerId = ViewBag.SelectedTrainerId is int st ? st : -1;
+
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var trainers = ViewBag.Trainers as List<Trainer> ?? new List<Trainer>();
+    var pods = ViewBag.Pods as List<Pod> ?? new List<Pod>();
+
+    int doneCount = Model.Count(b => b.Status == "Completed");
+    int liveCount = Model.Count(b => b.Status != "Completed" && b.CheckIns != null && b.CheckIns.Any(c => c.CheckOutTime == null));
+    int pendingCount = Model.Count(b => b.Status == "Confirmed" && (b.CheckIns == null || !b.CheckIns.Any(c => c.CheckOutTime == null)));
+    int ptCount = Model.Count(b => b.TrainerId != null);
+    int soloCount = Model.Count(b => b.TrainerId == null);
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+
+    string[] dayLabels = new[] { "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา." };
+
+    var timeRows = new[]
+```
+
+#### 26.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Schedule` ที่นี่)*
+
+
+### 27. หน้า `Promotions`
+#### 27.1 Controller Action (`AdminController.Promotions()`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult Promotions() => RedirectToAction("Packages");
 
@@ -3180,11 +4996,13 @@ public IActionResult Promotions() => RedirectToAction("Packages");
             checkIns = checkIns.Where(c =>
                 (c.User?.FullName?.ToLower().Contains(q) ?? false) ||
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Promotions` ที่นี่)*
 
-#### 28. Action: `CheckIn(string? search = "")`
-- **View ที่ใช้:** `Views/Admin/CheckIn.cshtml`
-- **Controller Action:**
+
+### 28. หน้า `CheckIn`
+#### 28.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.CheckIn>`
+
+#### 28.2 Controller Action (`AdminController.CheckIn`)
 ```csharp
 public IActionResult CheckIn(string? search = "")
     {
@@ -3212,11 +5030,52 @@ public IActionResult CheckIn(string? search = "")
 
         ViewBag.Search = search ?? "";
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/CheckIn` ที่นี่)*
 
-#### 29. Action: `ManualCheckIn(int bookingId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 28.3 ตัวอย่างโค้ด View (`Views/Admin/CheckIn.cshtml`)
+```html
+@model List<PrivateGym.Models.CheckIn>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "มอนิเตอร์การเช็กอินและประวัติการเข้าใช้ (Check-in Monitor)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var list = Model ?? new List<CheckIn>();
+    var pendingBookings = ViewBag.PendingBookings as List<Booking> ?? new List<Booking>();
+    string search = ViewBag.Search ?? "";
+    int totalCheckIns = ViewBag.TotalCheckIns ?? list.Count;
+    int todayCheckIns = ViewBag.TodayCheckIns ?? 0;
+    int activeInRoom = ViewBag.ActiveInRoom ?? 0;
+}
+
+<style>
+    .ci-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 18px;
+        align-items: start;
+    }
+    .ci-desk {
+        background: #09090b;
+        border: 1px solid #27272a;
+        border-radius: 12px;
+        padding: 18px;
+        position: sticky;
+        top: 76px;
+    }
+    @@media (max-width: 1180px) {
+        .ci-layout { grid-template-columns: 1fr; }
+        .ci-desk { position: static; }
+    }
+</style>
+
+```
+
+#### 28.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/CheckIn` ที่นี่)*
+
+
+### 29. หน้า `ManualCheckIn`
+#### 29.1 Controller Action (`AdminController.ManualCheckIn(int bookingId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult ManualCheckIn(int bookingId)
     {
@@ -3244,11 +5103,10 @@ public IActionResult ManualCheckIn(int bookingId)
                 UserId = booking.UserId,
                 CheckInTime = DateTime.Now,
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ManualCheckIn` ที่นี่)*
 
-#### 30. Action: `ManualCheckOut(int checkInId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 30. หน้า `ManualCheckOut`
+#### 30.1 Controller Action (`AdminController.ManualCheckOut(int checkInId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult ManualCheckOut(int checkInId)
     {
@@ -3276,11 +5134,13 @@ public IActionResult ManualCheckOut(int checkInId)
     public IActionResult Payments(string? status = "all", string? search = "")
     {
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ManualCheckOut` ที่นี่)*
 
-#### 31. Action: `Payments(string? status = "all", string? search = "")`
-- **View ที่ใช้:** `Views/Admin/Payments.cshtml`
-- **Controller Action:**
+
+### 31. หน้า `Payments`
+#### 31.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Payment>`
+
+#### 31.2 Controller Action (`AdminController.Payments`)
 ```csharp
 public IActionResult Payments(string? status = "all", string? search = "")
     {
@@ -3308,11 +5168,52 @@ public IActionResult Payments(string? status = "all", string? search = "")
         {
             string q = search.Trim().ToLower();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Payments` ที่นี่)*
 
-#### 32. Action: `ApprovePayment(int paymentId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 31.3 ตัวอย่างโค้ด View (`Views/Admin/Payments.cshtml`)
+```html
+@model List<PrivateGym.Models.Payment>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "จัดการธุรกรรมและการชำระเงิน (Payments & Billing Ledger)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var list = Model ?? new List<Payment>();
+    string status = ViewBag.FilterStatus as string ?? "all";
+    string search = ViewBag.Search as string ?? "";
+
+    decimal totalRev = ViewBag.TotalRevenue is decimal tr ? tr : 0m;
+    decimal promptPayRev = ViewBag.PromptPayRevenue is decimal ppr ? ppr : 0m;
+    decimal cardRev = ViewBag.CardAndBankRevenue is decimal cr ? cr : 0m;
+    decimal pendingRev = ViewBag.PendingRevenue is decimal pr ? pr : 0m;
+    int pendingCount = ViewBag.PendingCount ?? 0;
+
+    var firstPay = list.FirstOrDefault();
+    decimal firstVat = firstPay != null ? Math.Round(firstPay.Amount * 7m / 107m, 2) : 0m;
+    decimal firstSub = firstPay != null ? firstPay.Amount - firstVat : 0m;
+}
+
+<style>
+    .pay-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 18px;
+        align-items: start;
+    }
+    .pay-row {
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .pay-row.is-selected td {
+        background: rgba(229, 9, 20, 0.08) !important;
+    }
+```
+
+#### 31.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Payments` ที่นี่)*
+
+
+### 32. หน้า `ApprovePayment`
+#### 32.1 Controller Action (`AdminController.ApprovePayment(int paymentId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult ApprovePayment(int paymentId)
     {
@@ -3340,11 +5241,10 @@ public IActionResult ApprovePayment(int paymentId)
                         .OrderByDescending(s => s.SubscriptionId)
                         .FirstOrDefault(s => s.PackageId == payment.PackageId);
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ApprovePayment` ที่นี่)*
 
-#### 33. Action: `RejectPayment(int paymentId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 33. หน้า `RejectPayment`
+#### 33.1 Controller Action (`AdminController.RejectPayment(int paymentId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult RejectPayment(int paymentId)
     {
@@ -3372,11 +5272,13 @@ public IActionResult RejectPayment(int paymentId)
     }
 
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/RejectPayment` ที่นี่)*
 
-#### 34. Action: `Reports()`
-- **View ที่ใช้:** `Views/Admin/Reports.cshtml`
-- **Controller Action:**
+
+### 34. หน้า `Reports`
+#### 34.1 ViewModel / Model ที่ใช้
+- `(ใช้ ViewBag / Model จาก Controller)`
+
+#### 34.2 Controller Action (`AdminController.Reports`)
 ```csharp
 public IActionResult Reports()
     {
@@ -3404,11 +5306,55 @@ public IActionResult Reports()
             .Include(t => t.User)
                 .ThenInclude(u => u!.HomeBranch)
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Reports` ที่นี่)*
 
-#### 35. Action: `UsersAndRoles(string? roleFilter = "all", string? search = "")`
-- **View ที่ใช้:** `Views/Admin/UsersAndRoles.cshtml`
-- **Controller Action:**
+#### 34.3 ตัวอย่างโค้ด View (`Views/Admin/Reports.cshtml`)
+```html
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "รายงานและการวิเคราะห์ธุรกิจ (Executive Reports)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var branches = ViewBag.Branches as List<Branch> ?? new List<Branch>();
+    var packages = ViewBag.Packages as List<Package> ?? new List<Package>();
+    var trainers = ViewBag.Trainers as List<Trainer> ?? new List<Trainer>();
+
+    decimal totalRev = ViewBag.TotalRevenue is decimal tr ? tr : 0m;
+    int totalMembers = ViewBag.TotalMembers ?? 0;
+    int totalBookings = ViewBag.TotalBookings ?? 0;
+    int completedBookings = ViewBag.CompletedBookings ?? 0;
+    int totalTrainers = ViewBag.TotalTrainers ?? 0;
+    decimal arpu = totalMembers > 0 ? Math.Round(totalRev / totalMembers, 0) : 0m;
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">รายงานและการวิเคราะห์ธุรกิจ (Executive Reports)</h1>
+            <p class="adm-page-sub">สรุปโครงสร้างรายได้ตามแพ็กเกจ สถิติการใช้งานห้องซ้อมแต่ละสาขา และประสิทธิภาพการสอนของเทรนเนอร์จากฐานข้อมูลจริง</p>
+        </div>
+        <a asp-controller="Admin" asp-action="ExportDashboardCsv" class="st-btn-primary">ส่งออกรายงาน CSV</a>
+    </div>
+
+    <div class="adm-kpi-4">
+        <div class="adm-stat-card">
+            <div class="adm-stat-lbl">TOTAL REVENUE (รายรับรวม)</div>
+            <div class="adm-stat-val" style="color:#10b981;">฿@totalRev.ToString("N0")</div>
+            <div class="adm-stat-sub">ยอดชำระสำเร็จทั้งหมด</div>
+        </div>
+        <div class="adm-stat-card">
+            <div class="adm-stat-lbl">REGISTERED MEMBERS</div>
+            <div class="adm-stat-val">@totalMembers <span style="font-size:13px; color:#71717a; font-weight:400;">ท่าน</span></div>
+```
+
+#### 34.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Reports` ที่นี่)*
+
+
+### 35. หน้า `UsersAndRoles`
+#### 35.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Role>`
+
+#### 35.2 Controller Action (`AdminController.UsersAndRoles`)
 ```csharp
 public IActionResult UsersAndRoles(string? roleFilter = "all", string? search = "")
     {
@@ -3436,11 +5382,52 @@ public IActionResult UsersAndRoles(string? roleFilter = "all", string? search = 
 
         ViewBag.Users = users;
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/UsersAndRoles` ที่นี่)*
 
-#### 36. Action: `ChangeUserRole(int userId, int roleId)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 35.3 ตัวอย่างโค้ด View (`Views/Admin/UsersAndRoles.cshtml`)
+```html
+@model List<PrivateGym.Models.Role>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "จัดการผู้ใช้งานและกำหนดสิทธิ์ (Users & Access Roles)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var roles = Model ?? new List<Role>();
+    var users = ViewBag.Users as List<User> ?? new List<User>();
+    string roleFilter = ViewBag.RoleFilter ?? "all";
+    string search = ViewBag.Search ?? "";
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">จัดการผู้ใช้งานและกำหนดสิทธิ์ (Users &amp; Access Roles)</h1>
+            <p class="adm-page-sub">กำหนดบทบาทการเข้าถึงระบบ (RBAC) สำหรับ Admin, Staff, Trainer, Member และ Accountant ในฐานข้อมูลจริง</p>
+        </div>
+        <a asp-controller="Admin" asp-action="AddUser" class="st-btn-primary">+ สร้างบัญชีผู้ใช้ใหม่</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Role Summary Cards -->
+    <div class="row g-3 mb-4">
+        @foreach (var r in roles)
+        {
+            <div class="col-md-4 col-lg">
+                <div class="adm-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+```
+
+#### 35.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/UsersAndRoles` ที่นี่)*
+
+
+### 36. หน้า `ChangeUserRole`
+#### 36.1 Controller Action (`AdminController.ChangeUserRole(int userId, int roleId)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult ChangeUserRole(int userId, int roleId)
     {
@@ -3468,11 +5455,13 @@ public IActionResult ChangeUserRole(int userId, int roleId)
         return RedirectToAction("UsersAndRoles");
     }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/ChangeUserRole` ที่นี่)*
 
-#### 37. Action: `Settings()`
-- **View ที่ใช้:** `Views/Admin/Settings.cshtml`
-- **Controller Action:**
+
+### 37. หน้า `Settings`
+#### 37.1 ViewModel / Model ที่ใช้
+- `@model List<PrivateGym.Models.Branch>`
+
+#### 37.2 Controller Action (`AdminController.Settings`)
 ```csharp
 public IActionResult Settings()
     {
@@ -3500,11 +5489,52 @@ public IActionResult Settings()
         }
         return RedirectToAction("Settings");
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Settings` ที่นี่)*
 
-#### 38. Action: `UpdateBranch(int branchId, string branchName, string location)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+#### 37.3 ตัวอย่างโค้ด View (`Views/Admin/Settings.cshtml`)
+```html
+@model List<PrivateGym.Models.Branch>
+@using PrivateGym.Models
+@{
+    ViewData["Title"] = "ตั้งค่าระบบและสาขา (System & Branch Settings)";
+    Layout = "~/Views/Shared/Admin/_AdminLayout.cshtml";
+
+    var branches = Model ?? new List<Branch>();
+}
+
+<div class="adm-page">
+    <div class="adm-page-head">
+        <div>
+            <h1 class="adm-page-title">ตั้งค่าระบบและจัดการสาขา (System &amp; Branch Settings)</h1>
+            <p class="adm-page-sub">จัดการข้อมูลสาขาของ PrivateGym (ซิงค์กับหน้าจองสมาชิกและหน้า Staff ทันที) และตรวจสอบข้อกำหนดเวลาทำการ</p>
+        </div>
+        <button type="button" class="st-btn-primary" onclick="document.getElementById('newBranchBox').classList.toggle('d-none')">
+            + เพิ่มสาขาใหม่
+        </button>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #fafafa; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Add Branch Box -->
+    <div id="newBranchBox" class="st-table-card d-none mb-4" style="padding:18px 20px;">
+        <h3 style="font-size:14px; font-weight:600; color:#fafafa; margin:0 0 12px 0;">เพิ่มสาขาใหม่เข้าสู่ระบบ</h3>
+        <form asp-controller="Admin" asp-action="AddBranch" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <div class="col-md-4">
+                <label style="font-size:11.5px; color:#a1a1aa;">ชื่อสาขา</label>
+                <input type="text" name="branchName" class="st-input w-100" placeholder="เช่น สาขาชิดลม" required />
+```
+
+#### 37.4 หน้า OUTPUT
+*(วางรูปแคปหน้าจอ `/Admin/Settings` ที่นี่)*
+
+
+### 38. หน้า `UpdateBranch`
+#### 38.1 Controller Action (`AdminController.UpdateBranch(int branchId, string branchName, string location)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult UpdateBranch(int branchId, string branchName, string location)
     {
@@ -3532,11 +5562,10 @@ public IActionResult UpdateBranch(int branchId, string branchName, string locati
             });
             _db.SaveChanges();
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/UpdateBranch` ที่นี่)*
 
-#### 39. Action: `AddBranch(string branchName, string location)`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 39. หน้า `AddBranch`
+#### 39.1 Controller Action (`AdminController.AddBranch(string branchName, string location)`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 public IActionResult AddBranch(string branchName, string location)
     {
@@ -3560,11 +5589,10 @@ public IActionResult AddBranch(string branchName, string location)
     }
 }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/AddBranch` ที่นี่)*
 
-#### 40. Action: `Logout()`
-- **View ที่ใช้:** (Redirect / JSON / Partial)
-- **Controller Action:**
+
+### 40. หน้า `Logout`
+#### 40.1 Controller Action (`AdminController.Logout()`) — *(Action ประมวลผล / Redirect / JSON)*
 ```csharp
 [HttpGet]
     public IActionResult Logout()
@@ -3573,4 +5601,4 @@ public IActionResult AddBranch(string branchName, string location)
     }
 }
 ```
-- **หน้า OUTPUT:** *(วางรูปแคปหน้าจอ `/Admin/Logout` ที่นี่)*
+
