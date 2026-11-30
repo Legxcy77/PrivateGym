@@ -307,14 +307,7 @@ public IActionResult Index(LoginViewModel data)
     return RedirectToAction("Index", "Customer", new { email = user.Email });
 }
 ```
-#### 1.4 ลำดับการทำงาน (Login)
-1. ตรวจสอบข้อมูล Email/เบอร์โทร และรหัสผ่านว่ากรอกครบ
-2. ค้นหาผู้ใช้จาก `Users` พร้อม `Role` และ `HomeBranch`
-3. ตรวจสอบรหัสผ่านด้วย `PasswordHelper.VerifyPassword` และเช็คสถานะบัญชี
-4. บันทึก `UserId`, `RoleId`, `RoleName`, `UserEmail` ลง Session
-5. Redirect ไปหน้า Portal ตาม `RoleName`
-
-#### 1.5 ตัวอย่างโค้ด View (`Views/Login/Index.cshtml`)
+#### 1.3 ตัวอย่างโค้ด View (`Views/Login/Index.cshtml`)
 ```html
 <form asp-controller="Login" asp-action="Index" method="post">
     <div class="mb-3">
@@ -329,14 +322,7 @@ public IActionResult Index(LoginViewModel data)
 </form>
 ```
 
-#### 1.6 การเชื่อมต่อฐานข้อมูล
-| Table | Column ที่ใช้ |
-| :--- | :--- |
-| `Users` | `Email`, `Phone`, `PasswordHash`, `Status`, `RoleId`, `HomeBranchId` |
-| `Roles` | `RoleId`, `RoleName` |
-| `MemberSubscriptions` | `UserId`, `PackageId`, `Status` |
-
-#### 1.7 หน้า OUTPUT
+#### 1.4 หน้า OUTPUT
 *(วางรูปแคปหน้าจอ `/Login` ที่นี่)*
 
 ---
@@ -358,16 +344,23 @@ public class RegisterViewModel
     public string? PaymentMethod { get; set; }
 }
 ```
-#### 2.2 การทำงานอยู่ใน `RegisterController` Action ที่ใช้ `Index` (GET) และ `Register` (POST)
-#### 2.3 ลำดับการทำงาน (Register)
-1. ตรวจสอบข้อมูลบังคับ (ชื่อ, อีเมล, เบอร์โทร 10 หลัก, รหัสผ่าน)
-2. ตรวจสอบ `Email` และ `Phone` ซ้ำใน `Users`
-3. ค้นหา `RoleName == "Member"` จาก `Roles` และ `BranchId` จาก `Branches`
-4. เข้ารหัสรหัสผ่านด้วย `PasswordHelper.HashPassword` แล้วบันทึกลง `Users`
-5. เปิดสัญญาแพ็กเกจใน `MemberSubscriptions` และบันทึกการชำระเงินใน `Payments`
-6. Redirect ไปหน้า `/Login`
+#### 2.2 Controller Action (`RegisterController.Register`)
+```csharp
+[HttpPost]
+public IActionResult Register(RegisterViewModel data)
+{
+    if (string.IsNullOrWhiteSpace(data.FullName) || string.IsNullOrWhiteSpace(data.Email) ||
+        string.IsNullOrWhiteSpace(data.Phone) || string.IsNullOrWhiteSpace(data.Password))
+    {
+        ViewBag.Error = "กรุณากรอกข้อมูลให้ครบถ้วน";
+        return View("Index", data);
+    }
+    // ตรวจสอบ Email / Phone ซ้ำ และบันทึก Users, MemberSubscriptions, Payments
+    return RedirectToAction("Index", "Login");
+}
+```
 
-#### 2.4 ตัวอย่างโค้ด View (`Views/Register/Index.cshtml`)
+#### 2.3 ตัวอย่างโค้ด View (`Views/Register/Index.cshtml`)
 ```html
 <form asp-controller="Register" asp-action="Register" method="post">
     <input asp-for="FullName" class="form-control" placeholder="ชื่อ-นามสกุล" required />
@@ -380,17 +373,7 @@ public class RegisterViewModel
 </form>
 ```
 
-#### 2.5 การเชื่อมต่อฐานข้อมูล
-| Table | Column ที่ใช้ |
-| :--- | :--- |
-| `Users` | `FullName`, `Email`, `Phone`, `PasswordHash`, `RoleId`, `HomeBranchId` |
-| `Roles` | `RoleId`, `RoleName` |
-| `Branches` | `BranchId`, `BranchName` |
-| `Packages` | `PackageId`, `PackageName`, `Price`, `DurationDays`, `PodQuota`, `PtQuota` |
-| `MemberSubscriptions` | `UserId`, `PackageId`, `StartDate`, `EndDate`, `RemainingPods`, `RemainingPT` |
-| `Payments` | `UserId`, `PackageId`, `Amount`, `PaymentMethod`, `Status` |
-
-#### 2.6 หน้า OUTPUT
+#### 2.4 หน้า OUTPUT
 *(วางรูปแคปหน้าจอ `/Register` ที่นี่)*
 
 ---
